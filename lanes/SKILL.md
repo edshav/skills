@@ -153,7 +153,9 @@ The coordinator checks this after each merge of a lane's PR and whenever a lane 
 nothing open. Before closing, it asks the lane the close-out questions: findings not
 filed, steps pending after a merge, what only its context holds, what slowed it and what
 it would change. Answers on code and tasks go into the plan; answers on process go into
-the retrospective file, as proposals for the user. Why:
+the retrospective file, as proposals for the user. Closing a lane's pane or session is its
+lane close: the questions come first, even when the request is only "close the finished
+sessions". Why:
 an idle session costs nothing, but waking it after the prompt cache expires (about an hour)
 re-reads its whole context uncached, hundreds of thousands of tokens for a long lane, and
 autocompact costs about one such pass plus a summary and drops detail. Its state is in the
