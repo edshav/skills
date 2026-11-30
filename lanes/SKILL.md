@@ -133,8 +133,8 @@ read the same diff and mostly overlap.
 
 Writes no code. It:
 - keeps the plan file: statuses and the "After a merge, do" table, from lane reports;
-- routes briefs to lanes and answers between them, taking branch names and heads for a
-  brief from git or the code host, never from memory;
+- routes briefs to lanes and answers between them, taking branch names, heads, titles and
+  any other quoted PR fact from git or the code host, never from memory;
 - drafts the client's and the maintainer's messages, for the user to send;
 - checks each reported PR against its inventory rows, and asks for an **audit pass**: the
   inventory marks what the PR actually landed.
@@ -171,7 +171,9 @@ unrelated tasks and resumes from the plan file and its brief.
 
 **Reports are short.** A lane writes the detail to its results file and sends the
 coordinator 5–8 lines: the file path, the new head, and what needs a decision. The
-coordinator passes the user only what needs their decision.
+coordinator passes the user only what needs their decision. A status about checks names each
+one as pass, fail or pending, with its evidence or what it waits for; a target ("checked
+against X") is never written as a result.
 
 It finds a lane by worktree and PR list; the tab name is only a label, and the tab id
 locates the tab. Session names change; worktrees and PRs do not.
