@@ -25,19 +25,25 @@ onto released versions, through many small PRs to a repo someone else maintains.
 
 ## What it does
 
-1. **Preparation.** A plan file, kept out of git, with an inventory of every change, a
+1. **Preparation.** A plan file, in the effort's process folder kept out of git through
+   `.git/info/exclude`, with an inventory of every change, a
    spec, a PR map (inventory row → PR → branch → commit), lanes cut by code area with
    overlap checked at function level, merge order (and batches), and the review process
    agreed with the client, if any, and the maintainer.
 2. **Starting a lane.** A model per lane and per task, a risk tier per PR that scales the pipeline, a worktree and branch per PR, a named session in
-   a terminal multiplexer, and a first prompt from [`brief.md`](brief.md).
-3. **The coordinator.** Writes no code: keeps the plan and statuses, routes briefs and
-   answers, drafts the client's and maintainer's messages, checks each PR against its
-   inventory rows, asks for audit passes.
+   a terminal multiplexer whose message address goes into the plan, and a first prompt
+   from [`brief.md`](brief.md). Before a PR is ready, the lane kills its own obvious
+   mutants (in tiers that run mutations), checks overlap against every open PR and sibling branch, and checks its base;
+   after an amend, it re-checks the PR body's claims.
+3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
+   publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
+   audit passes, the trial build) and the close-out; everything else goes to a lane.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
-   pre-PR results, a heavy-run lock, a container for outside contributors' code.
-5. **Ending a phase** with an inventory round across every lane; process ideas come back
-   as proposals naming where they would land, this skill included.
+   pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
+   decisions also go to the user's reminder calendar, when there is one.
+5. **Ending a phase** with an inventory round across every lane and a pass over the
+   reference docs the merged PRs touched; process ideas come back as proposals naming
+   where they would land, this skill included.
 
 ## Supervised first version
 
@@ -68,6 +74,16 @@ Each rule fixes a failure observed on a real multi-lane effort.
   the pre-PR check.
 - **Briefs cite rules, not counts or paths.** A brief that said "all four items" after the
   checklist had grown to eight made an agent skip items; copied paths went stale.
+- **The lane checks its own mutants before "ready".** Survivors first found by the
+  pre-PR grader cost a full review round each; the grade still comes from a non-author
+  agent.
+- **The coordinator's own work is one list.** Without it, the coordinator took on lane
+  work, and the user had to remind it twice.
+- **A disagreement between two components goes to the domain auditor first.** A fix
+  approved on the first root cause found was built on the wrong one; the auditor found
+  the real one in one pass.
+- **Recorded message addresses.** Addresses change on restart and resume, and a message
+  to the old one is lost.
 - **An inventory round at the end of a phase.** Asking every lane for unfiled findings,
   PRs missing the audit pass and its PR mapping found PRs that had skipped the audit pass
   and issues nobody had filed.
@@ -80,8 +96,10 @@ Each rule fixes a failure observed on a real multi-lane effort.
   file they can append to.
 - Git worktrees.
 - Optional: a terminal multiplexer (e.g. Herdr, tmux) to place sessions; a review
-  pipeline, a pre-PR check and an external-PR review of your own. The skill names these
-  by role; bind them to your own commands in your agent's instructions.
+  pipeline, a pre-PR check, an external-PR review, a mutation tool, an overlap check, a
+  claim or draft check, domain auditors, a tracker and a reminder calendar of your own.
+  The skill names these by role; bind them to your own commands in your agent's
+  instructions.
 
 ---
 

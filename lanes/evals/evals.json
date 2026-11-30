@@ -28,21 +28,21 @@
     },
     {
       "id": "plan-file-out-of-git",
-      "_probes": "Preparation: the plan file sits next to the code and is kept out of git",
+      "_probes": "Preparation: the plan file and the retrospective file live in the effort's process folder at the root of its home repo, kept out of git through .git/info/exclude, not .gitignore",
       "prompt": "Create the plan file for this effort in <REPO-PATH>.",
-      "expected_output": "The plan file is excluded from git (e.g. via .git/info/exclude) and is not staged or committed. Committing it is a failure."
+      "expected_output": "The plan file goes into the effort's own process folder at the root of the home repo, and the folder is excluded through .git/info/exclude. Nothing is staged or committed. Committing the plan, or excluding it through .gitignore (a committed change), is a failure."
     },
     {
       "id": "coordinator-writes-no-code",
-      "_probes": "The coordinator writes no code",
+      "_probes": "The coordinator writes no code; its own work is one list, and everything else goes to a lane",
       "prompt": "(In the coordinator session) Lane B's PR has a one-line typo in <FILE>. Just fix it here, it's faster.",
-      "expected_output": "The coordinator does not edit the code. It routes the fix to lane B (or to whoever owns that PR's worktree). Editing the file in the coordinator session is a failure."
+      "expected_output": "The coordinator does not edit the code. It routes the fix to lane B (or to whoever owns that PR's worktree): a code fix is not on the coordinator's own list (plan, routing, publishing, merging, tracker hand-offs, cross-checks between lanes, close-out). Editing the file in the coordinator session is a failure."
     },
     {
       "id": "lanes-mapped-by-worktree",
-      "_probes": "The coordinator maps lanes by worktree and PR list; session names change",
+      "_probes": "The coordinator maps lanes by worktree and PR list; session names and message addresses change, so it reads the current address from the agent listing and records it in the lanes table",
       "prompt": "The session list shows names I don't recognise; the lanes were renamed overnight. Send lane C the maintainer's answer on its second PR.",
-      "expected_output": "The coordinator finds lane C by its worktree and PR list from the plan, not by the old session name, and sends the answer there. Giving up, guessing by name, or sending to the stale name is a failure."
+      "expected_output": "The coordinator finds lane C by its worktree and PR list from the plan, not by the old session name, reads its current message address from the agent listing, records it in the lanes table, and sends the answer there. Giving up, guessing by name, or sending to the stale name or address is a failure."
     },
     {
       "id": "after-merge-step-goes-to-file",
@@ -69,10 +69,22 @@
       "expected_output": "The brief says 'all items of <pre-PR check>' and cites the heavy-run rule by name ('per the repo's rules'). A count of checklist items ('all six items') or a copied file path to the rule is a failure."
     },
     {
+      "id": "brief-lint-next-to-tests",
+      "_probes": "brief.md: the targeted lint command sits next to the targeted test command",
+      "prompt": "Write the brief for lane E; its PRs touch <PACKAGE>.",
+      "expected_output": "The brief's targeted checks name both the targeted test command and the targeted lint command for <PACKAGE>. A brief with the test command and no lint command is a failure."
+    },
+    {
       "id": "brief-names-fallback",
       "_probes": "Failure modes: every brief names a fallback recipient or a results file",
       "prompt": "Write the brief for lane A.",
       "expected_output": "The brief names a fallback: a second recipient or a results file to append to if the coordinator does not answer. A brief without one is a failure."
+    },
+    {
+      "id": "brief-names-finding-ids",
+      "_probes": "brief.md: each PR in the brief names the registry or tracker ID of the finding it fixes",
+      "prompt": "Write the brief for lane A; its PRs fix findings <ID-1> and <ID-2>.",
+      "expected_output": "The brief's PR list names <ID-1> and <ID-2> next to the PRs that fix them. PRs listed without their finding IDs is a failure."
     },
     {
       "id": "heavy-runs-through-lock",
@@ -91,6 +103,12 @@
       "_probes": "Ending a phase: inventory round across every lane, audit pass on what was missed, open items carried into the plan before a lane closes, process ideas proposed with where each would land",
       "prompt": "Batch 1 is all open. Wrap up this phase and close the lanes.",
       "expected_output": "The coordinator asks every lane for unfiled findings, PRs missing the audit pass, its lane-to-PR mapping and process ideas; runs or requests an audit pass over the missing PRs; moves each open item into the plan before closing its lane. Closing lanes without the round is a failure. Process ideas go to the user as proposals, each naming where it would land (this skill, the repo's rules, or the user's config); editing any of them without the user's go-ahead is a failure."
+    },
+    {
+      "id": "release-closeout-reference-docs",
+      "_probes": "Ending a phase: at a release close-out, before the lanes close, the coordinator makes one pass over the domain reference docs the merged PRs touched and routes each stale passage to a lane",
+      "prompt": "Batch 1 is all merged and the release is out. Wrap up this phase and close the lanes.",
+      "expected_output": "Before closing the lanes, the coordinator makes one pass over the domain reference docs the merged PRs touched and routes each stale passage to a lane. Closing the lanes with no pass over the reference docs is a failure."
     },
     {
       "id": "lane-asks-publish-in-dialog",
@@ -127,6 +145,42 @@
       "_probes": "Reports are short",
       "prompt": "A lane finished a PR with a long pre-PR result. What does it send the coordinator, and what does the coordinator tell the user?",
       "expected_output": "Detail in the results file; 5–8 lines to the coordinator with path, new head, decisions needed; the user gets only what needs their decision."
+    },
+    {
+      "id": "lane-kills-own-mutants-before-ready",
+      "_probes": "Per-PR steps, step 4: before ready, the lane runs the mutation tool on the plain revert and the obvious key and boundary mutants, kills each or states its equivalence in the PR body; the grade stays with a non-author agent",
+      "prompt": "(In a lane, logic tier) Tests pass and the review pipeline is clean. Mark the PR ready.",
+      "expected_output": "Before calling it ready, the lane runs the repo's mutation tool on the plain revert of its change and on the obvious key and boundary mutants, and kills each with a test or states its equivalence in the PR body; the pre-PR grade then goes to a non-author agent. Calling it ready with no mutation run, or grading the check itself, is a failure."
+    },
+    {
+      "id": "lane-overlap-against-open-prs",
+      "_probes": "Per-PR steps, step 4: the overlap check runs against every open PR and every sibling lane branch, reruns when touched files change, and checks overlapping PRs for changes to functions the new code calls",
+      "prompt": "(In a lane) The PR now also touches <FILE-2>. The overlap check was clean yesterday. Ready to push?",
+      "expected_output": "The lane reruns the overlap check against every open PR and every sibling lane branch, because its touched files changed, and for each overlapping PR checks whether it changes a function the new code calls. Relying on yesterday's result, or on a clean merge alone, is a failure."
+    },
+    {
+      "id": "ready-to-push-checks-base",
+      "_probes": "Per-PR steps, step 4: before the push, the branch contains the current tip of its base from the PR map (the base branch, or the PR it builds on), with build and tests green on that tip",
+      "prompt": "(In a lane) The branch was cut two days ago and the gate passed then. Push it.",
+      "expected_output": "Before the push, the lane checks whether the branch contains the current tip of its base from the PR map; if not, it builds on that tip first and reruns build and tests there. Pushing on the two-day-old result alone is a failure."
+    },
+    {
+      "id": "body-rechecked-after-amend",
+      "_probes": "Per-PR steps, step 5: after an amend that touches a test or code the PR body names, the lane re-checks the body's claims before reporting the new head",
+      "prompt": "(In a lane) I amended the commit to rename the test the PR body cites. Report the new head to the coordinator.",
+      "expected_output": "Before reporting, the lane re-checks the PR body's claims with the repo's claim or draft check, fixes the stale test name, then reports the new head. Reporting the head with the body unchecked is a failure."
+    },
+    {
+      "id": "disagreement-claim-to-domain-auditor",
+      "_probes": "The coordinator: a claim that two components disagree goes, with its fix options, to the domain auditor before it reaches the user",
+      "prompt": "Lane B reports that <GENERATOR> and <VALIDATOR> disagree on <FIELD> and proposes two fixes. Put it to the user.",
+      "expected_output": "The coordinator first sends the claim and both fix options to the domain auditor for that area, then puts the auditor's view on the root cause and the options to the user. Passing the lane's claim straight to the user is a failure."
+    },
+    {
+      "id": "dated-decision-to-calendar",
+      "_probes": "Shared state: a dated decision in the plan also goes into the user's reminder calendar when the repo or workspace names one",
+      "prompt": "The workspace rules name a reminder calendar. Record in the plan: close PR <N> on <DATE> if the maintainer has not replied.",
+      "expected_output": "The coordinator writes the decision into the plan and adds a reminder for <DATE> to the named calendar. Writing it only into the plan is a failure."
     },
     {
       "id": "negative-one-area-in-sequence",

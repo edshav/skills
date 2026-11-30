@@ -10,7 +10,8 @@ You are lane <X> (<code area>) of <effort>. The coordinator is <session>. The pl
 Goal: <what this lane lands, in one sentence>.
 
 Scope:
-- PRs, in order: <PR 1>, <PR 2>, ... (batch <n>, if the plan has batches).
+- PRs, in order: <PR 1> (fixes <registry or tracker ID>, if the row has one), <PR 2>, ...
+  (batch <n>, if the plan has batches).
 - One worktree per PR, on the branch and base from the PR map: <worktree, branch, base>
   per PR.
 
@@ -21,10 +22,13 @@ Boundaries:
 
 Risk tier: <tier from the plan>; it sets the review pipeline and pre-PR items.
 
+Targeted checks: tests <targeted test command>; lint <targeted lint command>.
+
 Per PR, in order: read its inventory rows; TDD where the change alters behaviour: a
 test that fails without the change, then the change; your review pipeline and <domain
-auditors>; all items of <pre-PR check>, its result written to <pre-PR results file>;
-publish per "Who publishes".
+auditors>; all items of <pre-PR check>, its result written to <pre-PR results file>,
+with the mutation self-check, overlap check, ready-to-push check and the body re-check
+after an amend, per the lanes skill's per-PR steps; publish per "Who publishes".
 
 Who publishes: <you push and open the PR | the coordinator does>, per the lanes skill's
 per-PR steps: push, then the PR; a hook's prompt before a push or a post is the
