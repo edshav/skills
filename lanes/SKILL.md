@@ -179,6 +179,9 @@ At the end of each batch (every PR of the batch open, the lanes waiting on the
 maintainer's pass), the coordinator proposes a retro of each open lane: the close-out
 questions on process, scoped since the lane's last retro. The lanes are idle and their
 context still holds the batch. Answers go into the retrospective file.
+Then the coordinator proposes its own retro, scoped since its last one. Once the plan's
+state rows match the code host, it proposes a `/clear` of itself: the plan and the
+retrospective file carry what a fresh coordinator needs.
 
 A lane session stays open while it has an open PR, a pending step in the "After a merge,
 do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending for

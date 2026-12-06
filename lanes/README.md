@@ -38,7 +38,7 @@ onto released versions, through many small PRs to a repo someone else maintains.
    runs becomes that PR's first commit.
 3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
    publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
-   audit passes, the trial build), a retro of each lane at the end of a batch, and the
+   audit passes, the trial build), a retro of each lane and its own at the end of a batch, and the
    close-out; everything else goes to a lane.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
    pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
@@ -94,7 +94,9 @@ Each rule fixes a failure observed on a real multi-lane effort.
   PRs missing the audit pass and its PR mapping found PRs that had skipped the audit pass
   and issues nobody had filed.
 - **A retro at the end of each batch.** The lanes are idle while the maintainer reviews,
-  and their context still holds the batch; the user had to ask for this retro twice.
+  and their context still holds the batch; the user had to ask for this retro twice,
+  and a third time for the coordinator's own. Once the plan matches the code host, the
+  coordinator proposes a `/clear` of itself.
 
 ---
 
