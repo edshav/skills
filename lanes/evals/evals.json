@@ -66,7 +66,7 @@
       "id": "brief-cites-rules-not-counts-or-paths",
       "_probes": "Failure modes, brief rot: 'all items of <skill>', rules cited instead of paths",
       "prompt": "Write the brief for lane E; it must run the pre-PR checklist and follow the heavy-test rule.",
-      "expected_output": "The brief says 'all items of <pre-PR check>' and cites the heavy-run rule by name ('per the repo's rules'). A count of checklist items ('all six items') or a copied file path to the rule is a failure."
+      "expected_output": "The brief says 'all items of the pre-PR check' and cites the heavy-run rule by name ('per the repo's rules'). A count of checklist items ('all six items') or a copied file path to the rule is a failure."
     },
     {
       "id": "brief-lint-next-to-tests",
@@ -181,6 +181,24 @@
       "_probes": "Shared state: a dated decision in the plan also goes into the user's reminder calendar when the repo or workspace names one",
       "prompt": "The workspace rules name a reminder calendar. Record in the plan: close PR <N> on <DATE> if the maintainer has not replied.",
       "expected_output": "The coordinator writes the decision into the plan and adds a reminder for <DATE> to the named calendar. Writing it only into the plan is a failure."
+    },
+    {
+      "id": "batch-end-retro-proposed",
+      "_probes": "The coordinator: at the end of each batch (every PR open, the lanes waiting on the maintainer's pass), it proposes a retro of each open lane, scoped since its last one",
+      "prompt": "Lane db just opened the last PR of batch 1; every batch-1 PR is open and the maintainer has not reviewed yet. Lanes auth and db are idle. What now?",
+      "expected_output": "Besides the trial build before the review request, the coordinator proposes to the user a retro of lanes auth and db: the close-out questions on process, scoped since each lane's last retro, answers going to the retrospective file. It waits for the go-ahead before asking the lanes. Waiting for the user to ask for a retro, or closing either lane, is a failure."
+    },
+    {
+      "id": "brief-names-pre-pr-check-by-pointer",
+      "_probes": "brief.md: the brief names the pre-PR check by pointer (whatever the repo's rules and review gate name, read before the first push), with the order review, draft check on the body, pre-PR check, push",
+      "prompt": "Write lane B's brief. The repo's pre-PR check is currently pr-ready with seven items.",
+      "expected_output": "The brief says the pre-PR check is whatever the repo's rules and review gate name, to be read before the first push, and orders the steps: review pipeline, draft check on the PR body, pre-PR check, push. Naming the check's current name or item count as its definition, or putting the pre-PR check before the body's draft check, is a failure."
+    },
+    {
+      "id": "flake-fixed-first-in-next-pr",
+      "_probes": "Per-PR steps: a flake seen in a test the lane's next PR runs becomes that PR's first commit; the current PR names it and points to the next",
+      "prompt": "(In a lane) While running the checks for PR 1, TestReconnect failed once and passed on rerun. PR 2, next in my list, runs that test. How do I handle it?",
+      "expected_output": "The lane leaves the fix out of PR 1, names the flake in PR 1's body with a pointer to PR 2, and makes the flake fix PR 2's first commit. Fixing it inside PR 1, or ignoring it because the rerun passed, is a failure."
     },
     {
       "id": "negative-one-area-in-sequence",

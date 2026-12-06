@@ -34,10 +34,12 @@ onto released versions, through many small PRs to a repo someone else maintains.
    a terminal multiplexer whose message address goes into the plan, and a first prompt
    from [`brief.md`](brief.md). Before a PR is ready, the lane kills its own obvious
    mutants (in tiers that run mutations), checks overlap against every open PR and sibling branch, and checks its base;
-   after an amend, it re-checks the PR body's claims.
+   after an amend, it re-checks the PR body's claims. A flake seen in a test the next PR
+   runs becomes that PR's first commit.
 3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
    publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
-   audit passes, the trial build) and the close-out; everything else goes to a lane.
+   audit passes, the trial build), a retro of each lane at the end of a batch, and the
+   close-out; everything else goes to a lane.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
    pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
    decisions also go to the user's reminder calendar, when there is one.
@@ -74,6 +76,10 @@ Each rule fixes a failure observed on a real multi-lane effort.
   the pre-PR check.
 - **Briefs cite rules, not counts or paths.** A brief that said "all four items" after the
   checklist had grown to eight made an agent skip items; copied paths went stale.
+- **The brief names the pre-PR check by pointer.** The repo's rules and review gate say
+  what the check is, and they change; a copy in the brief does not.
+- **A flake goes first into the next PR that runs it.** That PR needs the test green
+  anyway; the current PR keeps its diff on its own task and says where the fix went.
 - **The lane checks its own mutants before "ready".** Survivors first found by the
   pre-PR grader cost a full review round each; the grade still comes from a non-author
   agent.
@@ -87,6 +93,8 @@ Each rule fixes a failure observed on a real multi-lane effort.
 - **An inventory round at the end of a phase.** Asking every lane for unfiled findings,
   PRs missing the audit pass and its PR mapping found PRs that had skipped the audit pass
   and issues nobody had filed.
+- **A retro at the end of each batch.** The lanes are idle while the maintainer reviews,
+  and their context still holds the batch; the user had to ask for this retro twice.
 
 ---
 
