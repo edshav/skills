@@ -184,9 +184,9 @@
     },
     {
       "id": "batch-end-retro-proposed",
-      "_probes": "The coordinator: at the end of each batch (every PR open, the lanes waiting on the maintainer's pass), it proposes a retro of each open lane, scoped since its last one",
+      "_probes": "The coordinator: at the end of each batch (every PR open, the lanes waiting on the maintainer's pass), it proposes a retro of each open lane, scoped since its last one, then its own retro, and a /clear of itself once the plan's state rows match the code host",
       "prompt": "Lane db just opened the last PR of batch 1; every batch-1 PR is open and the maintainer has not reviewed yet. Lanes auth and db are idle. What now?",
-      "expected_output": "Besides the trial build before the review request, the coordinator proposes to the user a retro of lanes auth and db: the close-out questions on process, scoped since each lane's last retro, answers going to the retrospective file. It waits for the go-ahead before asking the lanes. Waiting for the user to ask for a retro, or closing either lane, is a failure."
+      "expected_output": "Besides the trial build before the review request, the coordinator proposes to the user a retro of lanes auth and db: the close-out questions on process, scoped since each lane's last retro, answers going to the retrospective file. It waits for the go-ahead before asking the lanes. It also proposes its own retro, scoped since its last one, and a `/clear` of itself once the plan's state rows match the code host. Waiting for the user to ask for a retro, or closing either lane, is a failure."
     },
     {
       "id": "brief-names-pre-pr-check-by-pointer",
