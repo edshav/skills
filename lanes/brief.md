@@ -26,9 +26,13 @@ Targeted checks: tests <targeted test command>; lint <targeted lint command>.
 
 Per PR, in order: read its inventory rows; TDD where the change alters behaviour: a
 test that fails without the change, then the change; your review pipeline and <domain
-auditors>; all items of <pre-PR check>, its result written to <pre-PR results file>,
-with the mutation self-check, overlap check, ready-to-push check and the body re-check
-after an amend, per the lanes skill's per-PR steps; publish per "Who publishes".
+auditors>; the draft check on the PR body; all items of the pre-PR check, its result
+written to <pre-PR results file>, with the mutation self-check, overlap check,
+ready-to-push check and the body re-check after an amend, per the lanes skill's per-PR
+steps; publish per "Who publishes". The pre-PR check is whatever the repo's rules (its
+CLAUDE.md or the like) and review gate name; read both before the first push. A flake you
+see in a test your next PR runs becomes that PR's first commit; this PR names it and
+points to the next.
 
 Who publishes: <you push and open the PR | the coordinator does>, per the lanes skill's
 per-PR steps: push, then the PR; a hook's prompt before a push or a post is the
