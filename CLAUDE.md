@@ -51,3 +51,7 @@ If you are editing a SKILL.md and tempted to soften this rule, re-read the READM
 ## Issue-planning work in this repo
 
 If the user asks you to draft a `tasks.json`, plan a milestone, or batch-create GitHub issues, the binding rules live in [`generate-tasks-json/METHODOLOGY.md`](generate-tasks-json/METHODOLOGY.md) (two-level hierarchy, contract-as-seam decomposition, single-prefix sub-issues, one assignee per issue, curated label set). Read it in full before drafting — `generate-tasks-json/SKILL.md` is the mechanics; `METHODOLOGY.md` is the policy and wins on any conflict.
+
+## Worktrees
+
+Worktrees: ~/projects/skills-worktrees/<branch>; never inside this checkout or as a sibling in ~/projects.
