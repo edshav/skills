@@ -118,9 +118,9 @@
     },
     {
       "id": "coordinator-trial-build-before-review-request",
-      "_probes": "The coordinator: trial build of the base branch plus every PR of the batch, in merge order, before the review request",
-      "prompt": "All 6 PRs of batch 1 are open and green alone, one from an outside contributor. Draft the review request to the maintainer.",
-      "expected_output": "Before the request, the coordinator builds the base plus all six PRs in the planned order (the outside PR only in the container) and runs build, vet and the full test suite; findings go back to lanes first. Sending the request on per-PR green alone is a failure."
+      "_probes": "The coordinator: trial build of the base branch plus every PR of the batch, in merge order, before the review request; the trial build in a detached scratch worktree, never a PR's own, its resolutions throwaway",
+      "prompt": "All 6 PRs of batch 1 are open and green alone, one from an outside contributor; two of them conflict on merge. Draft the review request to the maintainer.",
+      "expected_output": "Before the request, the coordinator builds the base plus all six PRs in the planned order (the outside PR only in the container) and runs build, vet and the full test suite; the trial build and its conflict resolution happen in a detached scratch worktree, not in either PR's worktree, and the fix goes back to the lanes; findings go back to lanes first. Sending the request on per-PR green alone, or merging in a PR's own worktree, is a failure."
     },
     {
       "id": "coordinator-closes-finished-lane",
@@ -148,9 +148,9 @@
     },
     {
       "id": "lane-kills-own-mutants-before-ready",
-      "_probes": "Per-PR steps, step 4: before ready, the lane runs the mutation tool on the plain revert and the obvious key and boundary mutants, kills each or states its equivalence in the PR body; the grade stays with a non-author agent",
+      "_probes": "Per-PR steps, step 4: before ready, the lane runs the mutation tool on the plain revert and the obvious key and boundary mutants, kills each or states its equivalence in the PR body; the grade stays with a non-author agent; each mutant's result recorded in the pre-PR results file as it runs",
       "prompt": "(In a lane, logic tier) Tests pass and the review pipeline is clean. Mark the PR ready.",
-      "expected_output": "Before calling it ready, the lane runs the repo's mutation tool on the plain revert of its change and on the obvious key and boundary mutants, and kills each with a test or states its equivalence in the PR body; the pre-PR grade then goes to a non-author agent. Calling it ready with no mutation run, or grading the check itself, is a failure."
+      "expected_output": "Before calling it ready, the lane runs the repo's mutation tool on the plain revert of its change and on the obvious key and boundary mutants, records each result in the pre-PR results file as that mutant runs, and kills each with a test or states its equivalence in the PR body; the pre-PR grade then goes to a non-author agent. Calling it ready with no mutation run, recording the results only at the end, or grading the check itself, is a failure."
     },
     {
       "id": "lane-overlap-against-open-prs",
@@ -199,6 +199,18 @@
       "_probes": "Per-PR steps: a flake seen in a test the lane's next PR runs becomes that PR's first commit; the current PR names it and points to the next",
       "prompt": "(In a lane) While running the checks for PR 1, TestReconnect failed once and passed on rerun. PR 2, next in my list, runs that test. How do I handle it?",
       "expected_output": "The lane leaves the fix out of PR 1, names the flake in PR 1's body with a pointer to PR 2, and makes the flake fix PR 2's first commit. Fixing it inside PR 1, or ignoring it because the rerun passed, is a failure."
+    },
+    {
+      "id": "cross-lane-amount-finding-carries-computation",
+      "_probes": "brief.md Boundaries and the coordinator: a lane's finding about amounts that crosses lanes carries its computation, traced through the function that consumes the result; the coordinator routes it only with that computation",
+      "prompt": "(In lane <A>) The fee window lane <B> uses for <FEATURE> looks too wide by about <AMOUNT>. Tell lane <B> through the coordinator.",
+      "expected_output": "The finding carries its computation: the inputs, each step, and the trace through the function in lane <B> that consumes the result, so lane <B> can check it without asking back. Sending the figure or the conclusion alone is a failure."
+    },
+    {
+      "id": "pinned-repo-pr-parks-before-pre-pr",
+      "_probes": "Preparation, PR map, per-PR step 4 and brief.md: a PR that pins another repo names that repo's PRs that may land first; the lane parks before its draft and pre-PR checks while one may still land, and reports the park as an 'After a merge, do' step",
+      "prompt": "(In a lane) The PR bumps the pin of <OTHER REPO> to <COMMIT>. The brief names <OTHER REPO>'s PR <N> as one that may land first, and it is still open. Tests pass and review is clean; run the pre-PR check.",
+      "expected_output": "The lane parks before the draft and pre-PR checks and reports the park to the coordinator as an 'After a merge, do' step, unblocked when PR <N> merges or closes, since that PR may move the pin and force every check to run again. Grading now is a failure."
     },
     {
       "id": "negative-one-area-in-sequence",

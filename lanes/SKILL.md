@@ -54,7 +54,8 @@ change.
 3. **PR map.** Inventory row → PR → branch → commit, the commit filled in from the
    lane's report. Each PR's branch name follows the repo's convention, and its base is
    the base branch (e.g. `origin/main`) or the PR it builds on. Each PR carries its open
-   questions for the maintainer or the developer. Every row lands in a PR or states why
+   questions for the maintainer or the developer. A PR that pins another repo names the
+   pin and that repo's PRs that may land first. Every row lands in a PR or states why
    it does not.
 4. **Lanes.** Cut by code area and merge order, with overlap checked at function level:
    two lanes may share a file when they edit different functions. When the changes
@@ -103,14 +104,18 @@ Per-PR steps, in the lane:
 2. TDD where the change alters behaviour: a test that fails without the change, then
    the change.
 3. Run your review pipeline, plus every domain auditor whose area the diff touches.
-4. Run the repo's draft check on the PR body, then your pre-PR check, and write its result
-   to the pre-PR results file. Before handing the check to its grader, in tiers whose
-   check runs mutations, the lane runs the repo's mutation tool on the plain revert of its
-   change and on the obvious key and boundary mutants, and kills each or states its
-   equivalence in the PR body, so the grader, a non-author agent, confirms rather than
-   finds. The check's overlap item runs against every open PR and every sibling lane
-   branch, again whenever the lane's touched files change; for each overlapping PR, the
-   lane checks whether it changes a function the new code calls, a conflict a clean merge
+4. A PR that pins another repo parks here while a PR of that repo the brief names may
+   still land: a re-pin changes the code under test, so every check would run again. The
+   lane reports the park as an "After a merge, do" step, unblocked when each named PR
+   merges or closes. Then run the repo's draft check on the PR body, then your pre-PR
+   check, and write its result to the pre-PR results file. Before handing the check to its
+   grader, in tiers whose check runs mutations, the lane runs the repo's mutation tool on
+   the plain revert of its change and on the obvious key and boundary mutants, and kills
+   each or states its equivalence in the PR body, so the grader, a non-author agent,
+   confirms rather than finds. Each mutant's result goes into the pre-PR results file as
+   it runs, not at the end: an unrecorded kill is run again. The check's overlap item runs
+   against every open PR and every sibling lane branch, again whenever the lane's touched
+   files change; for each overlapping PR, the lane checks whether it changes a function the new code calls, a conflict a clean merge
    does not show. Before the push: a commit made after the check gets its diff read for
    leftovers (debug output, stray files), and the branch contains the current tip of its
    base from the PR map (the base branch, or the PR it builds on), with the repo's build
@@ -166,12 +171,15 @@ Writes no code. Its own work, the whole list:
 Everything else goes to a lane, or, when mechanical, to a fresh subagent or a script (see
 below). A claim that two components disagree (a generator and a validator, say) goes,
 with its fix options, to the domain auditor for that area before it reaches the user: the
-first root cause found is often the wrong one.
+first root cause found is often the wrong one. It routes a finding about amounts that
+crosses lanes only with its computation, traced through the function that consumes the
+result, so the receiving lane checks it without a round trip.
 
 Before the review request for a batch, it makes the **trial build**: the base branch plus
 every PR of the batch, outside contributors' PRs included (their code only in the
 outside-code container), merged in the planned order; build, vet and the full test suite
-run on the result. Each PR green alone is not enough: combinations show a test type
+run on the result. It runs in a detached scratch worktree, never in a PR's own; its
+conflict resolutions are throwaway, and the fixes go back to the lanes. Each PR green alone is not enough: combinations show a test type
 declared twice, a test that fails with another PR's change, and pairs of PRs that
 conflict on merge. Findings go back to the lanes before the request is sent.
 
@@ -221,7 +229,7 @@ Lanes read the plan file; only the coordinator writes it.
 | Plan file | every section of 1. Preparation, and statuses | the coordinator, from lane reports |
 | "After a merge, do" table, in the plan | one line per pending step: the merge that unblocks it, the step, who does it; struck when done | the coordinator, when a lane reports the step |
 | Embargo ledger, out of git | unpublished security branches: branch, head, worktree, who gives the go | the owning lane, on every amend, push or PR |
-| Pre-PR results file | each PR's pre-PR check result and the commit it ran on | the lane, after each run |
+| Pre-PR results file | each PR's pre-PR check result and the commit it ran on; mutant results as each runs | the lane, after each run |
 | Heavy-run lock | a script every heavy run goes through: race-detector runs, whole-package suites, long loops | each session, per run |
 | Retrospective file | process notes from lane close-outs, batch retros and reports; proposals waiting for the user | the coordinator |
 | Outside-code container | the only place an outside contributor's code builds and runs: no network after dependencies, no host mounts, no credentials, queued on the same lock | whoever reviews the outside PR |

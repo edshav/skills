@@ -33,12 +33,13 @@ onto released versions, through many small PRs to a repo someone else maintains.
 2. **Starting a lane.** A model per lane and per task, a risk tier per PR that scales the pipeline, a worktree and branch per PR, a named session in
    a terminal multiplexer whose message address goes into the plan, and a first prompt
    from [`brief.md`](brief.md). Before a PR is ready, the lane kills its own obvious
-   mutants (in tiers that run mutations), checks overlap against every open PR and sibling branch, and checks its base;
+   mutants (in tiers that run mutations), recording each result as it runs, checks overlap against every open PR and sibling branch, and checks its base;
    after an amend, it re-checks the PR body's claims. A flake seen in a test the next PR
-   runs becomes that PR's first commit.
+   runs becomes that PR's first commit. A PR that pins another repo waits for that repo's
+   PRs the brief names before its pre-PR check.
 3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
    publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
-   audit passes, the trial build), a retro of each lane and its own at the end of a batch, and the
+   audit passes, the trial build in a scratch worktree), a retro of each lane and its own at the end of a batch, and the
    close-out; everything else goes to a lane.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
    pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
@@ -88,6 +89,15 @@ Each rule fixes a failure observed on a real multi-lane effort.
 - **A disagreement between two components goes to the domain auditor first.** A fix
   approved on the first root cause found was built on the wrong one; the auditor found
   the real one in one pass.
+- **Mutant results recorded as each runs.** Kills not recorded when they ran had to be
+  run again, an hour of runs.
+- **A PR that pins another repo parks before its pre-PR check.** The pin moved after the
+  grade, and every check ran twice; the brief now names the other repo's PRs that may land
+  first.
+- **A cross-lane amount finding carries its computation.** A figure sent without its trace
+  through the consuming function was overstated and cost a round trip.
+- **The trial build in a detached scratch worktree.** A trial merge made in a PR's
+  own worktree switched it off its branch until someone switched it back.
 - **Recorded message addresses.** Addresses change on restart and resume, and a message
   to the old one is lost.
 - **An inventory round at the end of a phase.** Asking every lane for unfiled findings,

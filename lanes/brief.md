@@ -14,10 +14,14 @@ Scope:
   (batch <n>, if the plan has batches).
 - One worktree per PR, on the branch and base from the PR map: <worktree, branch, base>
   per PR.
+- Pins <other repo> at <commit>, if a PR does, from the PR map: that repo's PRs that may
+  land first, <PRs>. While one may still land, park before the draft and pre-PR checks,
+  per the lanes skill's per-PR steps.
 
 Boundaries:
 - Other lanes own <functions or files, by lane>. A change there goes through the
-  coordinator.
+  coordinator; a finding about amounts carries its computation, traced through the
+  function that consumes the result.
 - You do not publish <what: messages to the client or maintainer, comments on others' PRs>.
 
 Risk tier: <tier from the plan>; it sets the review pipeline and pre-PR items.
