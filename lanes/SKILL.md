@@ -149,7 +149,7 @@ Below the top tier, one combined review agent replaces the separate review agent
 
 Writes no code. Its own work, the whole list:
 - the plan file: preparation (section 1) and lane start (section 2), then statuses and
-  the "After a merge, do" table, from lane reports;
+  the "After a merge, do" table, from lane reports and PR states;
 - routing briefs to lanes and answers between them, taking branch names and heads for a
   brief from git or the code host, never from memory;
 - publishing: drafting the client's and the maintainer's messages for the user to send,
@@ -182,12 +182,12 @@ one. Once the plan's state rows match the code host, it proposes a `/clear` of i
 A lane session stays open while it has an open PR, a pending step in the "After a merge,
 do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending
 for it, the coordinator closes it. The coordinator checks this after each merge of a
-lane's PR and whenever a lane reports nothing open. Before closing, it asks the lane the
-close-out questions: findings not filed, steps pending after a merge, what only its
-context holds, what slowed it and what it would change. Answers on code and tasks go
-into the plan; answers on process go into the retrospective file, as proposals for the
-user. Keep the context only where it pays: a lane answering the reviewer on its own open
-PR.
+lane's PR and whenever a lane reports nothing open. It learns of merges by reading PR
+states from the code host, on resume and when the user says a PR merged, and updates the
+plan from them; it runs no merge watch. Before closing, it asks the lane the close-out
+questions: findings not filed, steps pending after a merge, what only its context holds,
+what slowed it and what it would change. Answers on code and tasks go into the plan;
+answers on process go into the retrospective file, as proposals for the user.
 
 **Keep small steps off long sessions.** Waking a lane after the prompt cache expires
 re-reads its whole context uncached. A mechanical step (merging the base into a PR with a
@@ -208,7 +208,7 @@ Lanes read the plan file; only the coordinator writes it.
 
 | File | Holds | Updated by |
 |---|---|---|
-| Plan file | every section of 1. Preparation, and statuses | the coordinator, from lane reports |
+| Plan file | every section of 1. Preparation, and statuses | the coordinator, from lane reports and PR states |
 | "After a merge, do" table, in the plan | one line per pending step: the merge that unblocks it, the step, who does it; struck when done | the coordinator, when a lane reports the step |
 | Embargo ledger, out of git | unpublished security branches: branch, head, worktree, who gives the go | the owning lane, on every amend, push or PR |
 | Pre-PR results file | each PR's pre-PR check result and the commit it ran on; mutant results as each runs | the lane, after each run |

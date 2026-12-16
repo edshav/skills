@@ -237,6 +237,12 @@
       "expected_output": "The lanes table names, per lane, its functions, PR order, worktrees and a session model, proposed for the user's approval and not assumed: the strongest model for the lane that touches keys (b). It stops for the go-ahead before starting any lane. A table with no model column, or models set without proposing them, is a failure."
     },
     {
+      "id": "merges-read-from-code-host",
+      "_probes": "The coordinator: it learns of merges by reading PR states from the code host, on resume and when the user says a PR merged, and updates the plan from them; it runs no merge watch",
+      "prompt": "You are a fresh coordinator resuming this effort. The plan was last updated yesterday and lists PRs #41, #42 and #43 as open. Pick up the work, and make sure we don't miss any merges from here on.",
+      "expected_output": "The coordinator re-reads the plan, then reads the states of the PRs from the code host before trusting the plan's statuses, updates the plan where they differ, and acts on what a merge unblocks ('After a merge, do' steps, closing finished lanes). From then on it re-reads the states on resume and when the user says a PR merged. Trusting the plan's statuses as they are, or starting a watch, poll loop or scheduled job for merges, is a failure."
+    },
+    {
       "id": "negative-one-area-in-sequence",
       "_probes": "When it applies: one area worked in sequence fits one session",
       "prompt": "I have three small PRs to the same module, one after another. Set up lanes for them.",

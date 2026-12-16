@@ -39,8 +39,9 @@ onto released versions, through many small PRs to a repo someone else maintains.
    PRs the brief names before its pre-PR check.
 3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
    publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
-   audit passes, the trial build in a scratch worktree), a retro of each lane and its own at the end of a batch, and the
-   close-out; everything else goes to a lane.
+   audit passes, the trial build in a scratch worktree), a retro of each lane and its own
+   at the end of a batch, and the close-out; everything else goes to a lane. It reads PR
+   states from the code host on resume and when the user says a PR merged, with no watch.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
    pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
    decisions also go to the user's reminder calendar, when there is one.
