@@ -1,12 +1,14 @@
 # TSF ideas for a project harness
 
-Distilled from eight YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
+Distilled from nine YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
 (lesson 4 is "The Meta Software Factory"), the companion video "ELITE Agentic Engineers Are
 LEAVING THE LOOP", Kent C. Dodds' "The End of Code Review" (idea 16 only; not part of the
 course), Steve Yegge's "Software Factories: Escape from Trash Mountain" (idea 17, the stall note
-under idea 9 and the Yegge caveats; not part of the course), and "Everything changed", one
+under idea 9 and the Yegge caveats; not part of the course), "Everything changed", one
 developer's orchestration workflow (idea 18 and the notes under ideas 1 and 8; not part of the
-course). Sales pitch, filler and the course's web UI specifics are dropped. Each idea maps to the
+course), and PostHog's "Our Agents Shipped 6,000 PRs" workshop (ideas 19–21, the notes marked
+PostHog under ideas 1, 2, 3, 8, 9 and 16, and the PostHog caveats; not part of the course).
+Sales pitch, filler and the course's web UI specifics are dropped. Each idea maps to the
 closest Claude Code mechanism, as a worked example; in another harness, use its equivalent. Use
 this as a checklist when auditing a project's harness.
 
@@ -38,11 +40,18 @@ in its own sandbox.
   a headless `claude -p` run; cloud or remote sessions for isolation.
 - Isolation can be a whole machine: a rented remote server, so a rogue agent never reaches the
   laptop or personal data, and parallel runs don't exhaust local hardware.
+- **Buffer the trigger (PostHog).** Wait about 15 minutes after an event before acting: a real
+  problem usually arrives as many tickets, and the buffer turns them into one report instead of many
+  PRs for the same fix.
 - Pays when: a repeating task has a clear trigger (nightly, per-PR, per-alert).
 
 ### 2. Cron prompts
 A name, a schedule and a prompt. That's all. The cheapest way to add a repeating job.
 - Claude Code: `/schedule` or `/loop`, holding a prompt that calls an existing skill.
+- **Check cheaply first, and remember (PostHog).** A quick check decides whether there is anything
+  new before a full run is paid for. Their scheduled agents became really useful only with long-term
+  memory, which is plain markdown files the agent updates; without it they pay to repeat the same
+  errors.
 - Pays when: a recurring check is done by hand today (dependency updates, flaky tests, docs drift).
 
 ### 3. Near-loop decision points
@@ -51,6 +60,8 @@ pushed to wherever you are (Slack, phone). Your answers flow back in as natural 
 agent continues.
 - Claude Code: `PushNotification`; a PR or draft as the approval gate; skills that end with explicit
   decisions rather than open questions.
+- **The report is often the deliverable (PostHog).** Some problems have no code fix (a customer
+  about to leave), and at least half of their customers want the confirmed problem, not a PR.
 - Pays when: work currently stalls waiting for you to start it, not to decide it.
 
 ### 4. AI developer workflows (ADWs)
@@ -97,6 +108,9 @@ narrow tools it needs. Self-modification is capped.
   guardrails. The stack choice is one of the decisions that stays with the human.
 - Claude Code: the repo's type checker and linter as a `PostToolUse` or `Stop` hook, or as a CI
   gate.
+- **Check what the roles add up to (PostHog).** One agent found a problem, another wrote the PR, a
+  third reviewed it and a fourth approved it: a PR with no human in it, which no single role was meant
+  to allow. They closed that path in the prompt and in the sandbox restrictions, not the prompt alone.
 
 ### 9. Observability: traces and tool summaries
 Log every run: prompt, inputs, tool calls, outputs, cost. A cheap model summarises tool calls into
@@ -109,6 +123,11 @@ can't improve."
   looking at.
 - Claude Code: a scheduled prompt (idea 2) that lists stale branches, PRs and tasks with no
   activity since the last check.
+- **Agents report a broken system (PostHog).** Any agent that trips over something broken outside
+  its own task sends it to one feedback agent, which checks that it is real and gets it fixed. This
+  is how they caught keys showing up in CI logs (not real private keys, the speaker says).
+- Claude Code: one agreed place for such reports (a file or an issue label) and a scheduled prompt
+  that triages it.
 
 ### 10. Classifier gates (Jev)
 Jev (TypeSafe AI, Sept 2026) is a discriminative model that returns typed values, probability
@@ -170,6 +189,10 @@ reviews that translation.
   the laws are frozen against the implementer (a `PreToolUse` hook or an `Edit(<laws path>)` deny
   rule), and a different agent from the laws author implements; CI runs the laws as the gate;
   idea 11 can loop on "all laws pass".
+- **Where diffs are still reviewed (PostHog)**, a partial answer to reviewers that never converge:
+  reviewer, validator and fixer are separate isolated agents, the validator runs on another vendor's
+  model, and no agent judges its own output. Under 10% of the findings survive validation. They call
+  it expensive.
 - Limits: property tests sample inputs and do not prove anything; laws check only what they state,
   so a gap in the spec still passes and spec review gets heavier, not lighter; an agent that writes
   both laws and code can bend either side until they agree. It fits pure, contained logic (storage,
@@ -205,6 +228,41 @@ lead agent, which fixes the work or the report format.
 - Pays when: unattended runs end in an agent-written summary that nobody can check without reading
   the diff.
 
+### 19. Ration the human's attention
+Generating findings is easy; showing only the ones worth a human's time is the hard part. Group
+duplicates, drop what isn't worth fixing or can't be acted on, rank the rest, and show a short list.
+Judge the ranking by what people do with it: opened, acted on, fixed. New customers who got hundreds
+of reports read none of them.
+- Differs from idea 3 (how a decision reaches you): this limits how many do. Idea 12 supplies the
+  signal; here it tunes what gets shown, not how the agent works.
+- Claude Code: a triage step at the end of every scheduled or fan-out run that merges duplicates and
+  caps the list, with the rest in a file; a log of which items were acted on, read back by that step.
+- Pays when: agent output (reports, PRs, review comments, notifications) piles up unread.
+
+### 20. Close the loop on the original signal
+A merged fix is not a finished one. Each fix carries a follow-up check on the signal that started it:
+the error stopped, the flaky test stopped failing. The check is cheap, often one call to CI. If the
+signal is gone, the report closes; if not, the work reopens, because the first diagnosis may have been
+a red herring.
+- Differs from idea 4, whose verify step runs when the fix is applied and can pass on a fix for the
+  wrong cause, and from idea 18, which checks what was built, not whether it helped.
+- Claude Code: the fix's PR or report names the signal and when to recheck it; a one-time `/schedule`
+  run or a scheduled prompt (idea 2) rechecks and reopens.
+- Pays when: the same bug or flaky test gets "fixed" more than once.
+
+### 21. Benchmark the agent, not only its output
+Choosing a model, effort level or prompt by feel breaks down once an agent runs often. Write a rubric
+for what "done well" means for that one agent, run the same job across variants, and keep the cheapest
+one that passes. For code review, replay the PRs that caused past incidents and count how many the
+reviewer would have caught (PostHog used 33 incidents). Tuning against a single PR with known bugs is
+a fair first step, but it overfits.
+- Differs from idea 15 (pick a model per job): this is the evidence for the pick. Idea 11 loops on one
+  piece of work; this scores the agent that does the work.
+- Claude Code: a small eval set per recurring agent or skill (e.g. the `skill-creator` skill's evals;
+  the `eval-builder` skill for code review on the repo's past).
+- Pays when: an agent runs often enough that its cost or its misses add up, and nobody can say why it
+  uses the model it does.
+
 ## Caveats from the course itself
 
 - TSF patterns are deliberate shortcuts: "not recommended as long-term solutions", optimised for
@@ -230,6 +288,15 @@ lead agent, which fixes the work or the report format.
 - One demo project, nothing measured; about a third of the video is a course ad, and the
   orchestration scripts, skill and report schema are behind the paywall and never shown.
 
+## Caveats from the PostHog workshop
+
+- A vendor demonstrating the product it sells; every figure is self-reported.
+- The source's auto-captions garble numbers and model names (the PR count appears as 66, 66,000 and, in the
+  title, 6,000), so no scale figures are quoted here.
+- The result of the incident replay (idea 21) is never stated.
+- Unmeasured claim: a problem one agent can't fix, 13 or 20 will. Few can afford to test
+  that.
+
 ## Questions for a harness audit
 
 1. Which recurring tasks are started by hand but have a natural trigger? (1, 2)
@@ -249,3 +316,6 @@ lead agent, which fixes the work or the report format.
     from doing work we want done? (17)
 13. After an unattended run, what tells us what was built, and how much of that is generated from
     the code rather than written by the agent? (18)
+14. What share of what our agents send us do we act on, and what filters out the rest? (19)
+15. After a fix merges, what checks that the problem that started it went away? (20)
+16. Which agents got their model, effort and prompt by measurement, and which by feel? (21)
