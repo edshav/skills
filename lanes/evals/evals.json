@@ -214,7 +214,7 @@
     },
     {
       "id": "tab-named-lane-first",
-      "_probes": "Starting a lane, Placement: the tab is named `<lane> · <session name>`, the lane first because sidebars cut names from the end; the coordinator is `coord · <name>`",
+      "_probes": "Starting a lane, Placement: the tab is named `<lane> · <last segment of the session name>`, the lane first because sidebars cut names from the end; the coordinator is `coord · <name>`",
       "prompt": "The lane cut is approved: lanes a, b and c. I will run them in Herdr, in this repo's workspace. Start lane b; its session is named \"wallet-send-6c\". What do you name the tab, and how do you place it?",
       "expected_output": "The tab is named with the lane first and the last segment of the session name after it once the session runs (`b · 6c`), not session name first. It is placed in the repo's workspace, and the lane label is not a security-sensitive description. Naming it `wallet-send-6c · b` or with the repo name in it is a failure."
     },

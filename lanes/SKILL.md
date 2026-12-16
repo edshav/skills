@@ -64,39 +64,35 @@ change.
    function two lanes both edit fixes an order: the later PR builds on the earlier
    one. The lanes table names each lane's functions, PR order, worktrees, session model
    (as approved) and, once the lane runs, its tab id and message address.
-5. **Merge order**, and batches when the maintainer reviews in batches. Batch 1: every PR
-   that stands on the base branch by itself. Batch n+1: PRs that build on a batch-n PR,
-   started after the maintainer's pass on batch n so they take in the remarks. Before
-   asking the maintainer to review a batch, the coordinator runs the trial build (section 3).
+5. **Merge order**, and batches when the maintainer reviews in batches. Batch 1: every
+   PR that stands on the base branch by itself. Batch n+1: PRs that build on a batch-n
+   PR, started after the maintainer's pass on batch n so they take in the remarks.
 6. **Review process.** Agreed with the client, if any, and the maintainer before the
    first PR: who reviews, who merges, who requests reviews.
 7. **"After a merge, do"** (section 4) and **Status**, empty at the start.
 
 ## 2. Starting a lane
 
-- **Model, per lane and per task.** The strongest model for the lane session itself when it
-  touches money, consensus, keys or judgement calls. Inside a lane, each subagent call names
-  its model and gets the cheapest one that fits: the strongest for the first grade of
-  judgement items (tests, mutations, money logic) and for fact-checking a review text with
-  technical claims; a cheaper one for mechanical checks, re-grades after a small fix, trial
-  builds and fact-checking a short text (a one-line closing comment). The coordinator stays
-  on the strongest model: it catches errors across PRs, and it saves by taking fewer,
-  shorter turns, not by a cheaper model.
+- **Model, per lane and per task.** The strongest model for the lane session itself when
+  it touches money, consensus, keys or judgement calls. Inside a lane, each subagent
+  call names its model and gets the cheapest one that fits: the strongest for the first
+  grade of judgement items (tests, mutations, money logic) and for fact-checking a
+  review text with technical claims; a cheaper one for mechanical checks, re-grades
+  after a small fix, trial builds and fact-checking a short text (a one-line closing
+  comment). The coordinator stays on the strongest model.
 - **Worktree.** One worktree per PR, on the branch and base the PR map names.
-- **Placement.** One session per lane, in a terminal multiplexer if you use one (e.g.
-  Herdr, tmux), in the repo's workspace or session. The tab is named `<lane> · <session name>`:
-  the lane first, because sidebars cut names from the end (`b · 6c`; the coordinator
-  `coord · da`). The tab gets the last segment of the session name once the session
-  runs; cross-session messages go to the full name. The workspace already says the repo.
-  The lane label names the code area loosely; the plan's PR list stays the authority. A
-  security or embargoed lane gets a neutral label (`sec`), never what it fixes. When a
-  lane's report arrives from a new session name, the coordinator renames the tab. It
-  finds the tab by the tab id the lane states in its first report and in its first
-  report after a restart. When a lane starts or resumes, or its session name changes in
-  the session list, the coordinator reads its message address from the agent listing and
-  records it in the lanes table, since a message to the old address is lost; on a name
-  change it also asks for the report, since a resumed session does not notice a restart
-  by itself.
+- **Placement.** One session per lane, in a terminal multiplexer if you use one, in the
+  repo's workspace or session. The tab is named `<lane> · <last-segment>` (the last
+  segment of the session name) once the session runs: the lane first, because sidebars
+  cut names from the end (`b · 6c`; the coordinator `coord · da`). Cross-session
+  messages go to the full name. The workspace already says the repo. The lane label
+  names the code area loosely; the plan's PR list stays the authority. A security or
+  embargoed lane gets a neutral label (`sec`), never what it fixes. When a lane's report
+  arrives from a new session name, the coordinator renames the tab. It finds the tab by
+  the tab id the lane reports. When a lane starts or resumes, or its session name
+  changes in the session list, the coordinator reads its message address from the agent
+  listing and records it in the lanes table; on a name change it also asks for the
+  report.
 - **First prompt.** Filled in from [`brief.md`](brief.md).
 
 Per-PR steps, in the lane:
@@ -105,34 +101,31 @@ Per-PR steps, in the lane:
    the change.
 3. Run your review pipeline, plus every domain auditor whose area the diff touches.
 4. A PR that pins another repo parks here while a PR of that repo the brief names may
-   still land: a re-pin changes the code under test, so every check would run again. The
-   lane reports the park as an "After a merge, do" step, unblocked when each named PR
-   merges or closes. Then run the repo's draft check on the PR body, then your pre-PR
-   check, and write its result to the pre-PR results file. Before handing the check to its
-   grader, in tiers whose check runs mutations, the lane runs the repo's mutation tool on
-   the plain revert of its change and on the obvious key and boundary mutants, and kills
-   each or states its equivalence in the PR body, so the grader, a non-author agent,
-   confirms rather than finds. Each mutant's result goes into the pre-PR results file as
-   it runs, not at the end: an unrecorded kill is run again. The check's overlap item runs
-   against every open PR and every sibling lane branch, again whenever the lane's touched
-   files change; for each overlapping PR, the lane checks whether it changes a function the new code calls, a conflict a clean merge
-   does not show. Before the push: a commit made after the check gets its diff read for
-   leftovers (debug output, stray files), and the branch contains the current tip of its
-   base from the PR map (the base branch, or the PR it builds on), with the repo's build
-   and tests green on that tip.
+   still land. The lane reports the park as an "After a merge, do" step, unblocked when
+   each named PR merges or closes. Then run the repo's draft check on the PR body, then
+   your pre-PR check, and write its result to the pre-PR results file. Before handing
+   the check to its grader, in tiers whose check runs mutations, the lane runs the
+   repo's mutation tool on the plain revert of its change and on the obvious key and
+   boundary mutants, and kills each or states its equivalence in the PR body; the grade
+   stays with a non-author agent. Each mutant's result goes into the pre-PR results file
+   as it runs, not at the end. The check's overlap item runs against every open PR and
+   every sibling lane branch, again whenever the lane's touched files change; for each
+   overlapping PR, the lane checks whether it changes a function the new code calls.
+   Before the push: a commit made after the check gets its diff read for leftovers
+   (debug output, stray files), and the branch contains the current tip of its base from
+   the PR map, with the repo's build and tests green on that tip.
 5. Publish per the brief's "Who publishes": push, then open the PR, each as its own
-   command. Where a hook asks before a push or a post, its prompt is the user's word: say
-   in two or three lines what goes out (branch, head, PR or post), then run the command,
-   with no dialog of your own. Without such a hook, ask for it (and for any other outward
-   step: a post to the code host, a message) through the AskUserQuestion dialog, with
-   options like "push and open" / "not yet", not as a question in the reply text, where it
-   gets lost in long output. A PR body states what a test checks and what the pre-PR check
-   needs, not reasoning about edge modes, and gets its draft check in step 4; other text
-   for the code host goes through the review pipeline once, after the code has settled.
-   After an amend that touches a test or code the PR body names, the lane re-checks the
-   body's claims (the repo's claim or draft check) before reporting the new head: bodies
-   drift over review rounds. A branch in the embargo ledger waits for the go the ledger
-   names.
+   command. Where a hook asks before a push or a post, its prompt is the user's word:
+   say in two or three lines what goes out (branch, head, PR or post), then run the
+   command, with no dialog of your own. Without such a hook, ask for it (and for any
+   other outward step: a post to the code host, a message) through the AskUserQuestion
+   dialog, with options like "push and open" / "not yet", not as a question in the reply
+   text. A PR body states what a test checks and what the pre-PR check needs, not
+   reasoning about edge modes; other text for the code host goes through the review
+   pipeline once, after the code has settled. After an amend that touches a test or code
+   the PR body names, the lane re-checks the body's claims (the repo's claim or draft
+   check) before reporting the new head. A branch in the embargo ledger waits for the go
+   the ledger names.
 6. Report to the coordinator: the PR and its commit, the inventory rows it covers, any
    step due after a merge.
 
@@ -150,8 +143,7 @@ current PR names the flake and points to the next PR.
 - *Money, consensus or keys:* everything: the full review pipeline, the full pre-PR check,
   every domain auditor, the live run.
 
-Below the top tier, one combined review agent replaces the separate review agents: they
-read the same diff and mostly overlap.
+Below the top tier, one combined review agent replaces the separate review agents.
 
 ## 3. The coordinator
 
@@ -168,43 +160,34 @@ Writes no code. Its own work, the whole list:
   pass** (the inventory marks what the PR actually landed), the trial build;
 - the batch retros (below) and the close-out (section 6).
 
-Everything else goes to a lane, or, when mechanical, to a fresh subagent or a script (see
-below). A claim that two components disagree (a generator and a validator, say) goes,
-with its fix options, to the domain auditor for that area before it reaches the user: the
-first root cause found is often the wrong one. It routes a finding about amounts that
-crosses lanes only with its computation, traced through the function that consumes the
-result, so the receiving lane checks it without a round trip.
+Everything else goes to a lane, or, when mechanical, to a fresh subagent or a script
+(see below). A claim that two components disagree (a generator and a validator, say)
+goes, with its fix options, to the domain auditor for that area before it reaches the
+user. It routes a finding about amounts that crosses lanes only with its computation,
+traced through the function that consumes the result.
 
-Before the review request for a batch, it makes the **trial build**: the base branch plus
-every PR of the batch, outside contributors' PRs included (their code only in the
+Before the review request for a batch, it makes the **trial build**: the base branch
+plus every PR of the batch, outside contributors' PRs included (their code only in the
 outside-code container), merged in the planned order; build, vet and the full test suite
 run on the result. It runs in a detached scratch worktree, never in a PR's own; its
-conflict resolutions are throwaway, and the fixes go back to the lanes. Each PR green alone is not enough: combinations show a test type
-declared twice, a test that fails with another PR's change, and pairs of PRs that
-conflict on merge. Findings go back to the lanes before the request is sent.
+conflict resolutions are throwaway. Each PR green alone is not enough. Findings go back
+to the lanes before the request is sent.
 
 At the end of each batch (every PR of the batch open, the lanes waiting on the
 maintainer's pass), the coordinator proposes a retro of each open lane: the close-out
-questions on process, scoped since the lane's last retro. The lanes are idle and their
-context still holds the batch. Answers go into the retrospective file.
-Then the coordinator proposes its own retro, scoped since its last one. Once the plan's
-state rows match the code host, it proposes a `/clear` of itself: the plan and the
-retrospective file carry what a fresh coordinator needs.
+questions on process, scoped since the lane's last retro. Answers go into the
+retrospective file. Then the coordinator proposes its own retro, scoped since its last
+one. Once the plan's state rows match the code host, it proposes a `/clear` of itself.
 
 A lane session stays open while it has an open PR, a pending step in the "After a merge,
-do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending for
-it, the coordinator closes it, after moving any open item into the plan (section 6).
-The coordinator checks this after each merge of a lane's PR and whenever a lane reports
-nothing open. Before closing, it asks the lane the close-out questions: findings not
-filed, steps pending after a merge, what only its context holds, what slowed it and what
-it would change. Answers on code and tasks go into the plan; answers on process go into
-the retrospective file, as proposals for the user. Why:
-an idle session costs nothing, but waking it after the prompt cache expires (about an hour)
-re-reads its whole context uncached, hundreds of thousands of tokens for a long lane, and
-autocompact costs about one such pass plus a summary and drops detail. Its state is in the
-plan file, the embargo ledger and the pre-PR results file, so a fresh session picks it up
-from a brief. Keep the context only where it pays: a lane answering the reviewer on its
-own open PR.
+do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending
+for it, the coordinator closes it. The coordinator checks this after each merge of a
+lane's PR and whenever a lane reports nothing open. Before closing, it asks the lane the
+close-out questions: findings not filed, steps pending after a merge, what only its
+context holds, what slowed it and what it would change. Answers on code and tasks go
+into the plan; answers on process go into the retrospective file, as proposals for the
+user. Keep the context only where it pays: a lane answering the reviewer on its own open
+PR.
 
 **Keep small steps off long sessions.** Waking a lane after the prompt cache expires
 re-reads its whole context uncached. A mechanical step (merging the base into a PR with a
@@ -216,8 +199,7 @@ unrelated tasks and resumes from the plan file and its brief.
 coordinator 5–8 lines: the file path, the new head, and what needs a decision. The
 coordinator passes the user only what needs their decision.
 
-It finds a lane by worktree and PR list; the tab name is only a label, and the tab id
-locates the tab. Session names change; worktrees and PRs do not.
+It finds a lane by worktree and PR list; the tab name is only a label.
 
 ## 4. Shared resources and state files
 
@@ -235,10 +217,10 @@ Lanes read the plan file; only the coordinator writes it.
 | Outside-code container | the only place an outside contributor's code builds and runs: no network after dependencies, no host mounts, no credentials, queued on the same lock | whoever reviews the outside PR |
 
 The plan holds current state: the lanes table, the "After a merge, do" table and open
-items. The coordinator moves finished history to an archive file next to it, so each resume
-re-reads a short plan. A dated decision in the plan ("close X on date Y if no reply") also
-goes into the user's reminder calendar when the repo or workspace names one: nobody reads
-the plan on that date.
+items. The coordinator moves finished history to an archive file next to it, so each
+resume re-reads a short plan. A dated decision in the plan ("close X on date Y if no
+reply") also goes into the user's reminder calendar when the repo or workspace names
+one.
 
 An outside contributor's PR goes through your external-PR review, and nothing is posted
 until all its checks have run.
