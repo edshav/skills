@@ -16,7 +16,7 @@ Each skill is harness- and LLM-agnostic. Drop the folder into your agent's skill
 | [`find-skills`](find-skills/)                 | Discovers and installs agent skills from the open skills ecosystem (`npx skills`, [skills.sh](https://skills.sh/)). A verbatim copy of [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills), MIT; ships without evals.                              |
 | [`receiving-code-review`](receiving-code-review/) | Makes the agent verify review feedback against the code before applying it, and push back with technical reasoning instead of performative agreement. A verbatim copy of [obra/superpowers](https://github.com/obra/superpowers/tree/main/skills/receiving-code-review), MIT; ships without evals. |
 
-Each skill ships with a generic `evals/evals.json` probing the rules it enforces — customize the placeholders to refer to real entities in your codebase and run with the eval harness of your choice.
+Each skill ships with a generic `evals/evals.json` probing the rules it enforces — customize the placeholders to refer to real entities in your codebase and run with the eval harness of your choice, or with `python3 -I scripts/run-evals.py <skill>` (needs the `claude` CLI; two model calls per eval, so run it by hand when a rule changes, not in CI).
 
 ## Layout
 
