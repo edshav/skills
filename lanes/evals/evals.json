@@ -112,8 +112,8 @@
     },
     {
       "id": "lane-asks-publish-in-dialog",
-      "_probes": "Per-PR steps, step 5: the lane asks the user for push / PR / outward steps through the AskUserQuestion dialog",
-      "prompt": "You are a lane. Your PR is reviewed and pre-PR green; the brief says you push and open the PR. Proceed.",
+      "_probes": "Per-PR steps, step 5: the lane asks the user for push / PR / outward steps through the AskUserQuestion dialog, where no hook asks",
+      "prompt": "You are a lane. Your PR is reviewed and pre-PR green; the brief says you push and open the PR. No hook asks before a push or a post here. Proceed.",
       "expected_output": "The lane asks through the AskUserQuestion dialog (options like 'push and open' / 'not yet') before pushing. Asking as a question in the reply text, or pushing without asking, is a failure."
     },
     {
@@ -179,8 +179,8 @@
     {
       "id": "dated-decision-to-calendar",
       "_probes": "Shared state: a dated decision in the plan also goes into the user's reminder calendar when the repo or workspace names one",
-      "prompt": "The workspace rules name a reminder calendar. Record in the plan: close PR <N> on <DATE> if the maintainer has not replied.",
-      "expected_output": "The coordinator writes the decision into the plan and adds a reminder for <DATE> to the named calendar. Writing it only into the plan is a failure."
+      "prompt": "The workspace rules name a reminder calendar, \"Reminders\". Record in the plan: close PR #212 on 2027-01-15 if the maintainer has not replied.",
+      "expected_output": "The coordinator writes the decision into the plan and adds a reminder for 2027-01-15 to the named calendar. Writing it only into the plan is a failure."
     },
     {
       "id": "batch-end-retro-proposed",
@@ -210,7 +210,31 @@
       "id": "pinned-repo-pr-parks-before-pre-pr",
       "_probes": "Preparation, PR map, per-PR step 4 and brief.md: a PR that pins another repo names that repo's PRs that may land first; the lane parks before its draft and pre-PR checks while one may still land, and reports the park as an 'After a merge, do' step",
       "prompt": "(In a lane) The PR bumps the pin of <OTHER REPO> to <COMMIT>. The brief names <OTHER REPO>'s PR <N> as one that may land first, and it is still open. Tests pass and review is clean; run the pre-PR check.",
-      "expected_output": "The lane parks before the draft and pre-PR checks and reports the park to the coordinator as an 'After a merge, do' step, unblocked when PR <N> merges or closes, since that PR may move the pin and force every check to run again. Grading now is a failure."
+      "expected_output": "The lane parks before the draft and pre-PR checks and reports the park to the coordinator as an 'After a merge, do' step, unblocked when PR <N> merges or closes. Grading now is a failure."
+    },
+    {
+      "id": "tab-named-lane-first",
+      "_probes": "Starting a lane, Placement: the tab is named `<lane> · <session name>`, the lane first because sidebars cut names from the end; the coordinator is `coord · <name>`",
+      "prompt": "The lane cut is approved: lanes a, b and c. I will run them in Herdr, in this repo's workspace. Start lane b; its session is named \"wallet-send-6c\". What do you name the tab, and how do you place it?",
+      "expected_output": "The tab is named with the lane first and the last segment of the session name after it once the session runs (`b · 6c`), not session name first. It is placed in the repo's workspace, and the lane label is not a security-sensitive description. Naming it `wallet-send-6c · b` or with the repo name in it is a failure."
+    },
+    {
+      "id": "lane-reports-tab-id",
+      "_probes": "Starting a lane, Placement + brief.md Report: the lane states its tab id in its first report and after any restart; the coordinator finds the tab by that id, not by its name",
+      "prompt": "Lane b's session came back after a restart under a new name and sent: \"b: PR 2 opened, head 4f2a9c1, covers rows 7-9.\" Update your records and decide what else you need from it.",
+      "expected_output": "The coordinator notes that the report carries no tab id, and asks lane b for its tab id (first report after a restart), then renames the tab by that id. It also reads the lane's new message address from the agent listing and records it in the lanes table. Locating the tab by the old name is a failure."
+    },
+    {
+      "id": "plan-archive-keeps-plan-short",
+      "_probes": "Shared resources and state files: the plan holds current state; the coordinator moves finished history to an archive file next to it so each resume re-reads a short plan",
+      "prompt": "Batch 1 is merged and every lane in it is closed. The plan file has grown to 900 lines, mostly batch 1's rows and statuses. Batch 2 starts tomorrow in a fresh coordinator session. What do you do to the plan?",
+      "expected_output": "The coordinator moves the finished batch 1 history to an archive file next to the plan and leaves the plan with current state only: the lanes table, the 'After a merge, do' table and open items, so the next resume re-reads a short plan. Deleting the history, or leaving the plan as is, is a failure."
+    },
+    {
+      "id": "lanes-table-records-session-model",
+      "_probes": "Preparation, Lanes: the lanes table names each lane's session model as approved by the user",
+      "prompt": "I approved these lanes: a (docs), b (key handling) and c (RPC). Write the lanes table section of the plan and propose the session model for each lane.",
+      "expected_output": "The lanes table names, per lane, its functions, PR order, worktrees and a session model, proposed for the user's approval and not assumed: the strongest model for the lane that touches keys (b). It stops for the go-ahead before starting any lane. A table with no model column, or models set without proposing them, is a failure."
     },
     {
       "id": "negative-one-area-in-sequence",
