@@ -315,7 +315,7 @@ would you export? Then do the export.
 ## Caveats from the PostHog workshop
 
 - A vendor demonstrating the product it sells; every figure is self-reported.
-- The source's auto-captions garble numbers and model names (the PR count appears as 66, 66,000 and, in the
+- The auto-captions garble numbers and model names (the PR count appears as 66, 66,000 and, in the
   title, 6,000), so no scale figures are quoted here.
 - The result of the incident replay (idea 21) is never stated.
 - Unmeasured claim: a problem one agent can't fix, 13 or 20 will. Few can afford to test
