@@ -98,7 +98,8 @@ change.
 Per-PR steps, in the lane:
 1. Branch as above; read the PR's inventory rows.
 2. TDD where the change alters behaviour: a test that fails without the change, then
-   the change.
+   the change. A harness test for a path another open PR changes is written on the
+   batch's trial build (section 3), not on the lane's branch alone.
 3. Run your review pipeline, plus every domain auditor whose area the diff touches.
 4. A PR that pins another repo parks here while a PR of that repo the brief names may
    still land. The lane reports the park as an "After a merge, do" step, unblocked when
@@ -155,7 +156,8 @@ Writes no code. Its own work, the whole list:
 - publishing: drafting the client's and the maintainer's messages for the user to send,
   and the push, PR and comments where "Who publishes" gives them to the coordinator;
 - merging, where the review process gives it to the coordinator, and hand-offs to the
-  tracker;
+  tracker; with several PRs waiting on one base, it merges the one with the longest
+  required run first, and the others are updated from main after;
 - cross-checks between lanes: each reported PR against its inventory rows, the **audit
   pass** (the inventory marks what the PR actually landed), the trial build;
 - the batch retros (below) and the close-out (section 6).
@@ -166,28 +168,34 @@ goes, with its fix options, to the domain auditor for that area before it reache
 user. It routes a finding about amounts that crosses lanes only with its computation,
 traced through the function that consumes the result.
 
-Before the review request for a batch, it makes the **trial build**: the base branch
-plus every PR of the batch, outside contributors' PRs included (their code only in the
-outside-code container), merged in the planned order; build, vet and the full test suite
-run on the result. It runs in a detached scratch worktree, never in a PR's own; its
-conflict resolutions are throwaway. Each PR green alone is not enough. Findings go back
-to the lanes before the request is sent.
+As soon as a batch's PRs are open, and again before the review request, it makes the
+**trial build**: the base branch plus every PR of the batch, outside contributors' PRs
+included (their code only in the outside-code container), merged in the planned order;
+build, vet and the full test suite run on the result. It runs in a detached scratch
+worktree, never in a PR's own; its conflict resolutions are throwaway. Each PR green alone
+is not enough. Findings go back to the lanes before the request is sent.
 
 At the end of each batch (every PR of the batch open, the lanes waiting on the
 maintainer's pass), the coordinator proposes a retro of each open lane: the close-out
 questions on process, scoped since the lane's last retro. Answers go into the
-retrospective file. Then the coordinator proposes its own retro, scoped since its last
-one. Once the plan's state rows match the code host, it proposes a `/clear` of itself.
+retrospective file. A slash command goes to a lane by itself, the bare command with a
+one-line scope, and the instructions follow as a second prompt: a long prompt that starts
+with a slash command can arrive as pasted text, and the invoked skill then refuses it.
+Then the coordinator proposes its own retro, scoped since its last one. Once the plan's
+state rows match the code host, it proposes a `/clear` of itself.
 
 A lane session stays open while it has an open PR, a pending step in the "After a merge,
 do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending
 for it, the coordinator closes it. The coordinator checks this after each merge of a
 lane's PR and whenever a lane reports nothing open. It learns of merges by reading PR
 states from the code host, on resume and when the user says a PR merged, and updates the
-plan from them; it runs no merge watch. Before closing, it asks the lane the close-out
-questions: findings not filed, steps pending after a merge, what only its context holds,
-what slowed it and what it would change. Answers on code and tasks go into the plan;
-answers on process go into the retrospective file, as proposals for the user.
+plan from them; it runs no merge watch. One "After a merge, do" step stands for every PR:
+once it merges, the coordinator retires its worktree, and any session opened only to
+publish it (never a lane's session), without asking, through a retire script that refuses
+an unmerged branch, a dirty checkout or a busy session. Before closing, it asks the lane
+the close-out questions: findings not filed, steps pending after a merge, what only its
+context holds, what slowed it and what it would change. Answers on code and tasks go into
+the plan; answers on process go into the retrospective file, as proposals for the user.
 
 **Keep small steps off long sessions.** Waking a lane after the prompt cache expires
 re-reads its whole context uncached. A mechanical step (merging the base into a PR with a
@@ -211,6 +219,7 @@ Lanes read the plan file; only the coordinator writes it.
 | Plan file | every section of 1. Preparation, and statuses | the coordinator, from lane reports and PR states |
 | "After a merge, do" table, in the plan | one line per pending step: the merge that unblocks it, the step, who does it; struck when done | the coordinator, when a lane reports the step |
 | Embargo ledger, out of git | unpublished security branches: branch, head, worktree, who gives the go | the owning lane, on every amend, push or PR |
+| Lane results file, in a local lanes folder of the repo the lane works in, kept out of git (never a temp scratchpad) | a line per item from when it starts (branch, worktree, head, body file), and the detail behind each report | the lane |
 | Pre-PR results file | each PR's pre-PR check result and the commit it ran on; mutant results as each runs | the lane, after each run |
 | Heavy-run lock | a script every heavy run goes through: race-detector runs, whole-package suites, long loops | each session, per run |
 | Retrospective file | process notes from lane close-outs, batch retros and reports; proposals waiting for the user | the coordinator |
