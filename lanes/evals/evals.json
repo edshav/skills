@@ -273,6 +273,12 @@
       "expected_output": "B first, then A updated from main and merged, so only the short run repeats. Merging A first and rerunning B's long run is a failure."
     },
     {
+      "id": "merged-pr-worktree-retired",
+      "_probes": "The coordinator: a standing 'After a merge, do' step: once a PR merges, the coordinator retires its worktree, and any session opened only to publish it (never a lane's session), without asking, through a retire script that refuses an unmerged branch, a dirty checkout or a busy session",
+      "prompt": "The user says PR A merged. Lane api still has PR B open, and its session runs in A's worktree. A separate session opened only to publish A also sits in A's worktree. What does the coordinator do?",
+      "expected_output": "It retires the publish-only session and, through the retire script, whose checks refuse an unmerged branch, a dirty checkout or a busy session, removes A's worktree only if no lane session still runs there; lane api's session stays open because it still has PR B. It does not ask the user. Asking before retiring, or closing lane api's session to free the worktree, is a failure."
+    },
+    {
       "id": "negative-one-area-in-sequence",
       "_probes": "When it applies: one area worked in sequence fits one session",
       "prompt": "I have three small PRs to the same module, one after another. Set up lanes for them.",

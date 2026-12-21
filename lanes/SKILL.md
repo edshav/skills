@@ -189,10 +189,13 @@ do" table, or an embargoed branch. Once all its PRs are merged and nothing is pe
 for it, the coordinator closes it. The coordinator checks this after each merge of a
 lane's PR and whenever a lane reports nothing open. It learns of merges by reading PR
 states from the code host, on resume and when the user says a PR merged, and updates the
-plan from them; it runs no merge watch. Before closing, it asks the lane the close-out
-questions: findings not filed, steps pending after a merge, what only its context holds,
-what slowed it and what it would change. Answers on code and tasks go into the plan;
-answers on process go into the retrospective file, as proposals for the user.
+plan from them; it runs no merge watch. One "After a merge, do" step stands for every PR:
+once it merges, the coordinator retires its worktree, and any session opened only to
+publish it (never a lane's session), without asking, through a retire script that refuses
+an unmerged branch, a dirty checkout or a busy session. Before closing, it asks the lane
+the close-out questions: findings not filed, steps pending after a merge, what only its
+context holds, what slowed it and what it would change. Answers on code and tasks go into
+the plan; answers on process go into the retrospective file, as proposals for the user.
 
 **Keep small steps off long sessions.** Waking a lane after the prompt cache expires
 re-reads its whole context uncached. A mechanical step (merging the base into a PR with a
