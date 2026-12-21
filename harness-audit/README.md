@@ -23,7 +23,7 @@ automation recommendations or first-time setup of an agent tool.
 ## What it does
 
 1. Reads [`ideas.md`](ideas.md): the ideas, caveats and audit questions, distilled from the
-   "Tiny Software Factories" course, a companion video and five non-course videos (Kent C.
+   "Tiny Software Factories" course, a companion video and six non-course videos (Kent C.
    Dodds' "The End of Code Review", idea 16; Steve Yegge's "Software Factories: Escape from
    Trash Mountain", idea 17, the stall note under idea 9 and the Yegge caveats; "Everything
    changed", idea 18, the notes under ideas 1 and 8 and its caveats; PostHog's "Our Agents
