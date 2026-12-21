@@ -321,12 +321,12 @@ would you export? Then do the export.
 - Unmeasured claim: a problem one agent can't fix, 13 or 20 will. Few can afford to test
   that.
 
-## Caveats from "AI Assistant Lock-In"
+## Caveats from Dodds' "AI Assistant Lock-In"
 
 - The common place he recommends is his own agent platform (open source, also hosted); about a fifth
   of the video is a Sentry ad. Nothing is measured, and the hotspot example under idea 20 is a
   viewer's, retold.
-- Product names are garbled in the auto-captions, so none are quoted here.
+- The auto-captions garble product names, so none are quoted here.
 
 ## Questions for a harness audit
 
