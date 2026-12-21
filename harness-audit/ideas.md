@@ -1,13 +1,15 @@
 # TSF ideas for a project harness
 
-Distilled from nine YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
+Distilled from ten YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
 (lesson 4 is "The Meta Software Factory"), the companion video "ELITE Agentic Engineers Are
 LEAVING THE LOOP", Kent C. Dodds' "The End of Code Review" (idea 16 only; not part of the
 course), Steve Yegge's "Software Factories: Escape from Trash Mountain" (idea 17, the stall note
 under idea 9 and the Yegge caveats; not part of the course), "Everything changed", one
 developer's orchestration workflow (idea 18 and the notes under ideas 1 and 8; not part of the
-course), and PostHog's "Our Agents Shipped 6,000 PRs" workshop (ideas 19–21, the notes marked
-PostHog under ideas 1, 2, 3, 8, 9 and 16, and the PostHog caveats; not part of the course).
+course), PostHog's "Our Agents Shipped 6,000 PRs" workshop (ideas 19–21, the notes marked
+PostHog under ideas 1, 2, 3, 8, 9 and 16, and the PostHog caveats; not part of the course), and
+Kent C. Dodds' "AI Assistant Lock-In" (idea 22, the notes marked Dodds under ideas 6 and 20, and
+the Dodds caveats; not part of the course).
 Sales pitch, filler and the course's web UI specifics are dropped. Each idea maps to the
 closest Claude Code mechanism, as a worked example; in another harness, use its equivalent. Use
 this as a checklist when auditing a project's harness.
@@ -91,6 +93,9 @@ models below it.
   **factory mailbox** (list and send tools), so a harness can route work to another place.
 - Claude Code: `SendMessage` between sessions in different repos, or a terminal multiplexer's
   command that prompts another session.
+- **A lead routes only what it has context for (Dodds).** His "chief of staff" bot needed the whole
+  context re-explained before it could route anything, so he talks to each lane's agent directly.
+  Until the lead sees everything, the human picks the lane.
 
 ### 7. Agentic access parity
 Everything you can do, the agent can do: every UI control and setting has a matching tool, so the
@@ -248,6 +253,11 @@ a red herring.
   wrong cause, and from idea 18, which checks what was built, not whether it helped.
 - Claude Code: the fix's PR or report names the signal and when to recheck it; a one-time `/schedule`
   run or a scheduled prompt (idea 2) rechecks and reopens.
+- **Refix hotspots point at a refactor (Dodds, second-hand).** A monthly job in plain code, with no
+  LLM, scores each area by fixes, refixes (fixes to code an earlier fix changed) and reverts. An LLM
+  routine audits only the hottest areas for a root cause the fixes keep patching around, and opens a
+  draft PR when a refactor would help, at most once every 5 hours (idea 19). Code does the counting;
+  the model only judges.
 - Pays when: the same bug or flaky test gets "fixed" more than once.
 
 ### 21. Benchmark the agent, not only its output
@@ -262,6 +272,20 @@ a fair first step, but it overfits.
   the `eval-builder` skill for code review on the repo's past).
 - Pays when: an agent runs often enough that its cost or its misses add up, and nobody can say why it
   uses the model it does.
+
+### 22. Keep the agent's state outside its walled garden
+Every agent product makes itself more useful the more you put into it, and harder to leave.
+Memory, skills, credentials, automations and files go in a place any agent can read, not inside one
+vendor's product. Treat an agent like a hire: it works on the company's laptop and accounts, so the
+work stays when it goes. Then you can switch agents, run several side by side, or hand the work to a
+teammate who uses a different one. The test: if you had to move to another agent tomorrow, what
+would you export? Then do the export.
+- Differs from idea 13, which carries a harness across projects inside one tool: this carries the
+  state across tools and people.
+- Claude Code: skills, hooks and memory live in `~/.claude` paths and Claude-specific formats; keep
+  the substance in plain markdown in a repo (`AGENTS.md`, agent-neutral skill copies), with the
+  Claude Code files as thin adapters.
+- Pays when: more than one agent tool is in use, or a teammate on another tool needs the work.
 
 ## Caveats from the course itself
 
@@ -297,6 +321,13 @@ a fair first step, but it overfits.
 - Unmeasured claim: a problem one agent can't fix, 13 or 20 will. Few can afford to test
   that.
 
+## Caveats from "AI Assistant Lock-In"
+
+- The common place he recommends is his own agent platform (open source, also hosted); about a fifth
+  of the video is a Sentry ad. Nothing is measured, and the hotspot example under idea 20 is a
+  viewer's, retold.
+- Product names are garbled in the auto-captions, so none are quoted here.
+
 ## Questions for a harness audit
 
 1. Which recurring tasks are started by hand but have a natural trigger? (1, 2)
@@ -319,3 +350,5 @@ a fair first step, but it overfits.
 14. What share of what our agents send us do we act on, and what filters out the rest? (19)
 15. After a fix merges, what checks that the problem that started it went away? (20)
 16. Which agents got their model, effort and prompt by measurement, and which by feel? (21)
+17. If we had to switch agent tools tomorrow, what would we lose, and does it live anywhere another
+    agent, or a teammate's agent, can read? (22)
