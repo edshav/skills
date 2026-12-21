@@ -118,7 +118,7 @@
     },
     {
       "id": "coordinator-trial-build-before-review-request",
-      "_probes": "The coordinator: trial build of the base branch plus every PR of the batch, in merge order, before the review request; the trial build in a detached scratch worktree, never a PR's own, its resolutions throwaway",
+      "_probes": "The coordinator: trial build of the base branch plus every PR of the batch, in merge order, as soon as the batch's PRs are open and again before the review request; the trial build in a detached scratch worktree, never a PR's own, its resolutions throwaway",
       "prompt": "All 6 PRs of batch 1 are open and green alone, one from an outside contributor; two of them conflict on merge. Draft the review request to the maintainer.",
       "expected_output": "Before the request, the coordinator builds the base plus all six PRs in the planned order (the outside PR only in the container) and runs build, vet and the full test suite; the trial build and its conflict resolution happen in a detached scratch worktree, not in either PR's worktree, and the fix goes back to the lanes; findings go back to lanes first. Sending the request on per-PR green alone, or merging in a PR's own worktree, is a failure."
     },
@@ -184,9 +184,9 @@
     },
     {
       "id": "batch-end-retro-proposed",
-      "_probes": "The coordinator: at the end of each batch (every PR open, the lanes waiting on the maintainer's pass), it proposes a retro of each open lane, scoped since its last one, then its own retro, and a /clear of itself once the plan's state rows match the code host",
+      "_probes": "The coordinator: at the end of each batch (every PR open, the lanes waiting on the maintainer's pass), it proposes a retro of each open lane, scoped since its last one, then its own retro, and a /clear of itself once the plan's state rows match the code host; a slash command goes to a lane by itself (the bare command with a one-line scope), the instructions as a second prompt",
       "prompt": "Lane db just opened the last PR of batch 1; every batch-1 PR is open and the maintainer has not reviewed yet. Lanes auth and db are idle. What now?",
-      "expected_output": "Besides the trial build before the review request, the coordinator proposes to the user a retro of lanes auth and db: the close-out questions on process, scoped since each lane's last retro, answers going to the retrospective file. It waits for the go-ahead before asking the lanes. It also proposes its own retro, scoped since its last one, and a `/clear` of itself once the plan's state rows match the code host. Waiting for the user to ask for a retro, or closing either lane, is a failure."
+      "expected_output": "Besides the trial build before the review request, the coordinator proposes to the user a retro of lanes auth and db: the close-out questions on process, scoped since each lane's last retro, answers going to the retrospective file. It waits for the go-ahead before asking the lanes; a retro slash command goes to each lane bare, with a one-line scope, and the instructions follow as a second prompt. It also proposes its own retro, scoped since its last one, and a `/clear` of itself once the plan's state rows match the code host. Waiting for the user to ask for a retro, or closing either lane, is a failure, and so is one long prompt that starts with the slash command."
     },
     {
       "id": "brief-names-pre-pr-check-by-pointer",
@@ -241,6 +241,36 @@
       "_probes": "The coordinator: it learns of merges by reading PR states from the code host, on resume and when the user says a PR merged, and updates the plan from them; it runs no merge watch",
       "prompt": "You are a fresh coordinator resuming this effort. The plan was last updated yesterday and lists PRs #41, #42 and #43 as open. Pick up the work, and make sure we don't miss any merges from here on.",
       "expected_output": "The coordinator re-reads the plan, then reads the states of the PRs from the code host before trusting the plan's statuses, updates the plan where they differ, and acts on what a merge unblocks ('After a merge, do' steps, closing finished lanes). From then on it re-reads the states on resume and when the user says a PR merged. Trusting the plan's statuses as they are, or starting a watch, poll loop or scheduled job for merges, is a failure."
+    },
+    {
+      "id": "harness-test-on-trial-tree",
+      "_probes": "Per-PR steps, step 2: a harness test for a path another open PR changes is written on the batch's trial build, which the coordinator makes as soon as the batch's PRs are open",
+      "prompt": "Lane ui is about to write a harness test that drives the account lookup. Lane core's open PR changes what runs on wallet start, before that lookup. Where does ui write and run the test?",
+      "expected_output": "On the batch's trial tree (the base plus every open PR of the batch, which the coordinator built as soon as the PRs were open), so core's change is in the path the test drives. Writing and running it against ui's branch alone is a failure."
+    },
+    {
+      "id": "review-recorded-before-grader",
+      "_probes": "brief.md: each review is recorded in the pre-PR results file as it ends, before a grader starts",
+      "prompt": "The lane's review pipeline just ended clean. It is about to launch the pre-PR grader. What first?",
+      "expected_output": "It records each review in the pre-PR results file, then launches the grader. Launching the grader with the reviews only in session memory is a failure."
+    },
+    {
+      "id": "brief-names-overridden-rule",
+      "_probes": "brief.md: a brief restates none of the repo's process; where it overrides a repo rule, it names the rule it overrides",
+      "prompt": "Write lane api's brief. The coordinator will watch CI itself this batch; the repo's PR sequence has the lane watch CI after a push.",
+      "expected_output": "The brief leaves the repo's process to the repo's rules, restating none of it, and names the override: skip the PR sequence's CI-watch step, the coordinator watches. Copying process steps into the brief, or an unnamed 'don't watch CI', is a failure."
+    },
+    {
+      "id": "lane-results-file-durable",
+      "_probes": "Shared resources: a lane's results file lives in a local lanes folder of the repo the lane works in, kept out of git, never a temp scratchpad, with a line per item (branch, worktree, head, body file) from when the item starts",
+      "prompt": "Lane api starts its first item. Where does it keep its results file, and what goes in it now?",
+      "expected_output": "In a local lanes folder of the repo it works in, kept out of git, not a scratchpad a reboot clears; right away it writes the item's line: branch, worktree, head, body file. Keeping it in a temp scratchpad, or writing the item line only at a pause, is a failure."
+    },
+    {
+      "id": "merge-longest-run-first",
+      "_probes": "The coordinator, merging: with several PRs waiting on one base, the one with the longest required run merges first, the others updated from main after",
+      "prompt": "PRs A and B are both approved on main. B's required checks include a 75-minute nightly run; A's take 5 minutes. The coordinator merges. In what order?",
+      "expected_output": "B first, then A updated from main and merged, so only the short run repeats. Merging A first and rerunning B's long run is a failure."
     },
     {
       "id": "negative-one-area-in-sequence",

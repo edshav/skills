@@ -2,6 +2,8 @@
 
 The first prompt of a lane session. Fill every field. Cite rules by name ("heavy runs per
 the repo's rules"), not by path, and checklists as "all items of <skill>", never by count.
+A brief restates none of the repo's process; where it overrides a repo rule, it names
+the rule it overrides ("skip <rule>'s CI watch: the coordinator watches").
 
 ```
 You are lane <X> (<code area>) of <effort>. The coordinator is <session>. The plan is
@@ -33,10 +35,11 @@ test that fails without the change, then the change; your review pipeline and <d
 auditors>; the draft check on the PR body; all items of the pre-PR check, its result
 written to <pre-PR results file>, with the mutation self-check, overlap check,
 ready-to-push check and the body re-check after an amend, per the lanes skill's per-PR
-steps; publish per "Who publishes". The pre-PR check is whatever the repo's rules (its
-CLAUDE.md or the like) and review gate name; read both before the first push. A flake you
-see in a test your next PR runs becomes that PR's first commit; this PR names it and
-points to the next.
+steps; each review recorded in <pre-PR results file> as it ends, before a grader starts;
+publish per "Who publishes". The pre-PR check is whatever the repo's rules (its CLAUDE.md
+or the like) and review gate name; read both before the first push. A flake you see in a
+test your next PR runs becomes that PR's first commit; this PR names it and points to the
+next.
 
 Who publishes: <you push and open the PR | the coordinator does>, per the lanes skill's
 per-PR steps: push, then the PR; a hook's prompt before a push or a post is the

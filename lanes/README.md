@@ -43,7 +43,7 @@ onto released versions, through many small PRs to a repo someone else maintains.
    at the end of a batch, and the close-out; everything else goes to a lane. It reads PR
    states from the code host on resume and when the user says a PR merged, with no watch.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
-   pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
+   lane results in the lane's repo, kept out of git, pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
    decisions also go to the user's reminder calendar, when there is one.
 5. **Ending a phase** with an inventory round across every lane and a pass over the
    reference docs the merged PRs touched; process ideas come back as proposals naming
