@@ -1,6 +1,6 @@
 # TSF ideas for a project harness
 
-Distilled from ten YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
+Distilled from eleven YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
 (lesson 4 is "The Meta Software Factory"), the companion video "ELITE Agentic Engineers Are
 LEAVING THE LOOP", Kent C. Dodds' "The End of Code Review" (idea 16 only; not part of the
 course), Steve Yegge's "Software Factories: Escape from Trash Mountain" (idea 17, the stall note
@@ -9,7 +9,9 @@ developer's orchestration workflow (idea 18 and the notes under ideas 1 and 8; n
 course), PostHog's "Our Agents Shipped 6,000 PRs" workshop (ideas 19–21, the notes marked
 PostHog under ideas 1, 2, 3, 8, 9 and 16, and the PostHog caveats; not part of the course), and
 Kent C. Dodds' "AI Assistant Lock-In" (idea 22, the notes marked Dodds under ideas 6 and 20, and
-the Dodds caveats; not part of the course).
+the Dodds caveats; not part of the course), and Warp's "How to build a software factory"
+walkthrough (ideas 23 and 24, the notes marked Warp under ideas 5, 6, 10, 12, 13 and 21, and the
+Warp caveats; not part of the course).
 Sales pitch, filler and the course's web UI specifics are dropped. Each idea maps to the
 closest Claude Code mechanism, as a worked example; in another harness, use its equivalent. Use
 this as a checklist when auditing a project's harness.
@@ -76,6 +78,10 @@ Each subagent gets its own model tier, system prompt, tools and budget (time and
 Downscale the model when the answer needn't be perfect.
 - Claude Code: `.claude/agents/*.md` with `model` and `tools` frontmatter and a focused prompt.
 - Pays when: one generic agent is used for both mechanical and judgement work.
+- **Splitting has a price (Warp).** They first gave every stage its own agent, model and sandbox, and
+  found the cost of handing work between them outweighed the gains. They settled on three: a lead that
+  talks to you, a researcher on a lighter model, and one worker that runs every implementation stage
+  in a single context. Keep work in one context unless there is a real reason to split it.
 
 ### 6. Small agent teams with a lead
 3–5 specialists, each owning one lane, led by an orchestrator that only manages: routes work, tunes
@@ -96,6 +102,8 @@ models below it.
 - **A lead routes only what it has context for (Dodds).** His "chief of staff" bot needed the whole
   context re-explained before it could route anything, so he talks to each lane's agent directly.
   Until the lead sees everything, the human picks the lane.
+- **The lead shields the workers (Warp).** Their lead ("foreman") answers your questions about a run
+  within seconds, so the agent doing the work is never interrupted.
 
 ### 7. Agentic access parity
 Everything you can do, the agent can do: every UI control and setting has a matching tool, so the
@@ -141,6 +149,9 @@ classifies log events as issue or no issue, scores news items, and judges UI sim
 where the agent needs a fast typed verdict before continuing: route, ignore, escalate, pass/fail.
 Not needed where a deterministic check exists (for example, HTTP 4xx/5xx).
 - Claude Code: a hook or script that calls the classifier and blocks or routes on the result.
+- **Merge gate (Warp).** At the end of a run, a gate decides whether the PR needs a human: if it
+  touches no sensitive area and passes their risk classifiers, the agent merges it itself; otherwise
+  it pauses and notifies a person. A week old at the time of the talk.
 
 ### 11. Hill-climbing (RSI) loops against a verifiable target
 Build → measure → compare → fix, repeated until a threshold is met (for example, UI similarity to
@@ -153,6 +164,9 @@ a mock). You start it and walk away for ~30 minutes.
 Your near-loop signals (upvotes, approvals, rejections) are stored and change what the agent does
 next time.
 - Claude Code: memory files, or a "learnings" section the agent updates; `revise-claude-md`.
+- **Learn into the harness, not a memory store (Warp).** Every finished run is graded on a metric you
+  define (PR quality), and an agent reads the grades and past runs and changes the skills, the code
+  or the workflow definition. The lessons live where the next run reads them anyway.
 
 ### 13. Template → init → configure → specialise
 Keep a generic harness template with good defaults. Mount it into a repo with one command
@@ -169,6 +183,9 @@ Keep a generic harness template with good defaults. Mount it into a repo with on
   changelog; a hook, agent or skill that a project grows and others could use goes back there as a
   PR.
 - Pays when: several repos share one harness and fixes made in one never reach the others.
+- **Extend, don't copy (Warp).** A factory extends a shared base workflow the way code takes a
+  dependency, overriding only the stages it changes and passing parameters, so a fix to the base
+  reaches every factory built on it without a backport.
 
 ### 14. "Liquid software" and DX
 Tooling is meant to be reshaped: themes, hotkeys, nav, settings. Good DX makes you invest in the
@@ -272,6 +289,10 @@ a fair first step, but it overfits.
   the `eval-builder` skill for code review on the repo's past).
 - Pays when: an agent runs often enough that its cost or its misses add up, and nobody can say why it
   uses the model it does.
+- **Build the eval set from past runs (Warp).** An agent proposes about 20 past tasks, a human keeps
+  the best 10; then change one thing (the implementation model, a stage) and hold the rest. Read cost
+  per merged PR and time beside the correctness evals, and use several evals, because one that claims
+  to measure correctness may measure something else.
 
 ### 22. Keep the agent's state outside its walled garden
 Every agent product makes itself more useful the more you put into it, and harder to leave.
@@ -286,6 +307,33 @@ would you export? Then do the export.
   the substance in plain markdown in a repo (`AGENTS.md`, agent-neutral skill copies), with the
   Claude Code files as thin adapters.
 - Pays when: more than one agent tool is in use, or a teammate on another tool needs the work.
+
+### 23. Declare the workflow as data: stages, transitions, gates
+Write the workflow down as a file of stages (triage, spec, implement, security check, PR), the
+transitions each stage may take, and a human gate per stage. Transitions and gates are short prompts
+("pause if the goal is unclear while triaging"); the agent picks among the allowed next stages on its
+own judgement. Gates are loose early, where the ambiguity is, and absent late, where checks run
+deterministically. A big skill file hides its steps, and you cannot measure what adding or dropping a
+stage does; a declared graph can be read, diffed, evaluated and improved by an agent.
+- Differs from idea 4: a fixed sequence in a skill or script. This is a graph the agent moves through
+  by judgement, with pause points per stage, kept as data that can be compared and tested.
+- Claude Code: a `Workflow` script, or a skill whose stages, exits and stop conditions sit in a short
+  table at the top rather than in prose; idea 21 then measures a stage change.
+- Pays when: a long skill drives multi-step work and nobody can list its steps or say which one
+  matters.
+
+### 24. One harness per team, not one per laptop
+Skills, secrets, MCP servers and permissions are defined once in a shared place, and every run gets
+its own sandbox in a shared runtime. A team already agrees on one CI and one linter; it should agree
+on one agent setup too, instead of one person running ahead with a private setup nobody else can
+improve. A shared harness covers a focus area across several repos, scoped by the secrets and skills
+the work shares; Warp moved from narrow factories (one for SEO) to broader ones.
+- Differs from idea 13, which carries one person's template across projects, and idea 22, which keeps
+  state readable across vendors: this is about who owns the setup and where it runs.
+- Claude Code: project `.claude/` (skills, agents, hooks, settings) and `.mcp.json` checked into the
+  repo instead of `~/.claude`; cloud sessions or CI runs instead of a laptop.
+- Pays when: more than one person drives agents on the same code, or a workflow works only on one
+  machine.
 
 ## Caveats from the course itself
 
@@ -328,6 +376,15 @@ would you export? Then do the export.
   viewer's, retold.
 - The auto-captions garble product names, so none are quoted here.
 
+## Caveats from the Warp walkthrough
+
+- A vendor demonstrating its own product, partly on its staging environment.
+- The cost study behind the note under idea 5 was shown as a chart with its axes reversed and no
+  figures read out; the merge gate (idea 10) was a week old.
+- To a viewer whose merge queue went red because agents merge faster than CI can test, the answers
+  were, in the speaker's word, "spitballed".
+- The auto-captions garble product names, and the opening minute appears twice.
+
 ## Questions for a harness audit
 
 1. Which recurring tasks are started by hand but have a natural trigger? (1, 2)
@@ -352,3 +409,7 @@ would you export? Then do the export.
 16. Which agents got their model, effort and prompt by measurement, and which by feel? (21)
 17. If we had to switch agent tools tomorrow, what would we lose, and does it live anywhere another
     agent, or a teammate's agent, can read? (22)
+18. Which of our workflows exist only as prose, so nobody can list their stages or test what
+    removing one does? (23)
+19. Which parts of our agent setup live on one person's machine, and could a teammate run the same
+    workflow with the same access? (24)

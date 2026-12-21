@@ -29,7 +29,9 @@ automation recommendations or first-time setup of an agent tool.
    changed", idea 18, the notes under ideas 1 and 8 and its caveats; PostHog's "Our Agents
    Shipped 6,000 PRs" workshop, ideas 19–21, the notes marked PostHog under ideas 1, 2, 3, 8, 9
    and 16, and the PostHog caveats; Kent C. Dodds' "AI Assistant Lock-In", idea 22, the notes
-   marked Dodds under ideas 6 and 20, and the Dodds caveats).
+   marked Dodds under ideas 6 and 20, and the Dodds caveats; Warp's "How to build a software
+   factory" walkthrough, ideas 23 and 24, the notes marked Warp under ideas 5, 6, 10, 12, 13 and
+   21, and the Warp caveats).
 2. Inventories the harness read-only: agent instruction files (`CLAUDE.md`, `AGENTS.md`,
    Cursor rules and the like), harness config folders, CI, scripts, what already runs
    unattended. Where those files route work to another place (sessions they hand off to, a
