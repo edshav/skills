@@ -23,7 +23,7 @@ automation recommendations or first-time setup of an agent tool.
 ## What it does
 
 1. Reads [`ideas.md`](ideas.md): the ideas, caveats and audit questions, distilled from the
-   "Tiny Software Factories" course, a companion video and six non-course videos (Kent C.
+   "Tiny Software Factories" course, a companion video and non-course videos (Kent C.
    Dodds' "The End of Code Review", idea 16; Steve Yegge's "Software Factories: Escape from
    Trash Mountain", idea 17, the stall note under idea 9 and the Yegge caveats; "Everything
    changed", idea 18, the notes under ideas 1 and 8 and its caveats; PostHog's "Our Agents
@@ -78,29 +78,17 @@ automation recommendations or first-time setup of an agent tool.
 | [`evals/evals.json`](evals/evals.json) | Evals; each `_probes` names the rule it enforces. |
 | [`LICENSE`](LICENSE) | MIT. |
 
-## Syncing from upstream
+## Adding a source
 
-`ideas.md` is a harness-neutral copy of the author's private notes file, `tsf-ideas.md`, in a
-local repo with no remote. When a commit there adds a video, idea, note or question, port it
-like this:
+Edit `ideas.md` here directly.
 
-- Copy new ideas, notes, caveats and questions word for word.
-- Wherever the source points at its local transcript files, say "videos" or "the source"
-  instead (the header, the Yegge caveats), and drop the `*.srt` and "raw transcripts are not
-  needed" lines. Keep the header sentence "as a worked example; in another harness, use its
-  equivalent".
-- Keep the Claude Code mechanism lines as worked examples. Replace the author's own tools with
-  the generic thing they do there: `herdr agent prompt` becomes "a terminal multiplexer's command
-  that prompts another session", Herdr lane sessions become "parallel sessions in separate
-  worktrees", and a skill named as the mechanism becomes "e.g. the `<skill>` skill".
+- Keep ideas harness-neutral. Claude Code mechanism lines are worked examples; name the author's
+  own tools by the generic thing they do there ("e.g. the `<skill>` skill").
 - A new source goes in two places: the `ideas.md` header and the source list in step 1 of
   "What it does" above.
-- Write no idea or question counts anywhere; `SKILL.md`, this README and the evals are
-  count-free.
-- To verify, diff the source at the new commit against `ideas.md`. Only the adaptations above
-  should remain.
-- Cite the upstream commit as `tsf <hash>` in the commit message only. A PR body or doc names it
-  as "the upstream ideas file", because readers cannot resolve the hash.
+- A new idea gets an audit question that cites it. A non-course video's caveats get their own
+  section.
+- Write no idea, question or video counts anywhere.
 
 ## Install
 
