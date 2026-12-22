@@ -21,7 +21,7 @@ When modifying any rule in a `SKILL.md`, audit `README.md` and `evals/evals.json
 
 A new or renamed skill also needs its entry in `.claude-plugin/marketplace.json` and its `/plugin install` command in the root `README.md`. `python3 -I scripts/check.py` checks both, plus each skill's `README.md`, `LICENSE`, frontmatter `name` and evals JSON; CI runs it on every PR.
 
-Porting from the upstream ideas file into `harness-audit/ideas.md` follows "Syncing from upstream" in [`harness-audit/README.md`](harness-audit/README.md).
+Edits to `harness-audit/ideas.md` follow "Adding a source" in [`harness-audit/README.md`](harness-audit/README.md).
 
 ## The one skill with code: `generate-tasks-json`
 

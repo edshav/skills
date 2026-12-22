@@ -1,6 +1,6 @@
 # TSF ideas for a project harness
 
-Distilled from eleven YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
+Distilled from YouTube videos: the "Tiny Software Factories" (TSF) course, lessons 1–4
 (lesson 4 is "The Meta Software Factory"), the companion video "ELITE Agentic Engineers Are
 LEAVING THE LOOP", Kent C. Dodds' "The End of Code Review" (idea 16 only; not part of the
 course), Steve Yegge's "Software Factories: Escape from Trash Mountain" (idea 17, the stall note
