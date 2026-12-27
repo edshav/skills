@@ -36,12 +36,14 @@ onto released versions, through many small PRs to a repo someone else maintains.
    mutants (in tiers that run mutations), recording each result as it runs, checks overlap against every open PR and sibling branch, and checks its base;
    after an amend, it re-checks the PR body's claims. A flake seen in a test the next PR
    runs becomes that PR's first commit. A PR that pins another repo waits for that repo's
-   PRs the brief names before its pre-PR check.
+   PRs the brief names before its pre-PR check. Once a branch is graded, a request
+   for something new goes to a new branch, unless the old one is wrong without it.
 3. **The coordinator.** Writes no code. Its own work is one list: the plan, routing,
    publishing, merging, tracker hand-offs, cross-checks between lanes (inventory rows,
-   audit passes, the trial build in a scratch worktree), a retro of each lane and its own
-   at the end of a batch, and the close-out; everything else goes to a lane. It reads PR
-   states from the code host on resume and when the user says a PR merged, with no watch.
+   audit passes, the trial build in a scratch worktree), a retro offer when a lane reports
+   its work done, its own retro at the end of a batch, and the close-out; everything else
+   goes to a lane. It reads PR states from the code host on resume and when the user says a
+   PR merged, with no watch.
 4. **Shared state in files**: the plan, an "After a merge, do" table, an embargo ledger,
    lane results in the lane's repo, kept out of git, pre-PR results, a heavy-run lock, a container for outside contributors' code. Dated
    decisions also go to the user's reminder calendar, when there is one.
@@ -104,10 +106,12 @@ Each rule fixes a failure observed on a real multi-lane effort.
 - **An inventory round at the end of a phase.** Asking every lane for unfiled findings,
   PRs missing the audit pass and its PR mapping found PRs that had skipped the audit pass
   and issues nobody had filed.
-- **A retro at the end of each batch.** The lanes are idle while the maintainer reviews,
-  and their context still holds the batch; the user had to ask for this retro twice,
-  and a third time for the coordinator's own. Once the plan matches the code host, the
-  coordinator proposes a `/clear` of itself.
+- **A retro offered when a lane reports its work done.** Its context still holds the work
+  then; by the end of the batch it may have been summarized. The end of a batch, when the
+  lanes are idle while the maintainer reviews, catches the lanes that had neither a retro
+  nor the close-out questions, and the coordinator's own retro; the user had to ask for
+  the lanes' retro twice, and a third time for the coordinator's. Once the plan matches
+  the code host, the coordinator proposes a `/clear` of itself.
 
 ---
 

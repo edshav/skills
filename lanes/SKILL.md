@@ -116,22 +116,26 @@ Per-PR steps, in the lane:
    (debug output, stray files), and the branch contains the current tip of its base from
    the PR map, with the repo's build and tests green on that tip.
 5. Publish per the brief's "Who publishes": push, then open the PR, each as its own
-   command. Where a hook asks before a push or a post, its prompt is the user's word:
-   say in two or three lines what goes out (branch, head, PR or post), then run the
-   command, with no dialog of your own. Without such a hook, ask for it (and for any
-   other outward step: a post to the code host, a message) through the AskUserQuestion
-   dialog, with options like "push and open" / "not yet", not as a question in the reply
-   text. A PR body states what a test checks and what the pre-PR check needs, not
-   reasoning about edge modes; other text for the code host goes through the review
-   pipeline once, after the code has settled. After an amend that touches a test or code
-   the PR body names, the lane re-checks the body's claims (the repo's claim or draft
-   check) before reporting the new head. A branch in the embargo ledger waits for the go
-   the ledger names.
+   command. Where a hook asks before a push or a post, its prompt is the user's word: say
+   in two or three lines what goes out (branch, head, PR or post), then run the command,
+   with no dialog of your own. What no hook asks for goes to the user as one question that
+   covers any waiver the PR needs, the push, the PR and, where the lane sends it, the
+   review request, through the AskUserQuestion dialog, with options like "push and open" /
+   "not yet", not as a question in the reply text. Any other outward step no hook asks for
+   (a post to the code host, a message) goes through the same dialog. A PR body states
+   what a test checks and what the pre-PR check needs, not reasoning about edge modes;
+   other text for the code host goes through the review pipeline once, after the code has
+   settled. After an amend that touches a test or code the PR body names, the lane
+   re-checks the body's claims (the repo's claim or draft check) before reporting the new
+   head. A branch in the embargo ledger waits for the go the ledger names.
 6. Report to the coordinator: the PR and its commit, the inventory rows it covers, any
    step due after a merge.
 
 A gap in tests the user has accepted on one PR may be accepted on a like PR without asking
 again; the lane names it in its report.
+
+Once a branch is graded, a request for something new, from the user or the coordinator,
+goes to a new branch, unless the old one is wrong without it.
 
 A flake the lane sees in a test its next PR runs becomes that PR's first commit; the
 current PR names the flake and points to the next PR.
@@ -160,7 +164,7 @@ Writes no code. Its own work, the whole list:
   required run first, and the others are updated from main after;
 - cross-checks between lanes: each reported PR against its inventory rows, the **audit
   pass** (the inventory marks what the PR actually landed), the trial build;
-- the batch retros (below) and the close-out (section 6).
+- the retros (below) and the close-out (section 6).
 
 Everything else goes to a lane, or, when mechanical, to a fresh subagent or a script
 (see below). A claim that two components disagree (a generator and a validator, say)
@@ -175,14 +179,20 @@ build, vet and the full test suite run on the result. It runs in a detached scra
 worktree, never in a PR's own; its conflict resolutions are throwaway. Each PR green alone
 is not enough. Findings go back to the lanes before the request is sent.
 
-At the end of each batch (every PR of the batch open, the lanes waiting on the
-maintainer's pass), the coordinator proposes a retro of each open lane: the close-out
-questions on process, scoped since the lane's last retro. Answers go into the
-retrospective file. A slash command goes to a lane by itself, the bare command with a
-one-line scope, and the instructions follow as a second prompt: a long prompt that starts
-with a slash command can arrive as pasted text, and the invoked skill then refuses it.
-Then the coordinator proposes its own retro, scoped since its last one. Once the plan's
-state rows match the code host, it proposes a `/clear` of itself.
+When a lane reports its work done (its last PR of the batch is open, or its branch is
+final), the coordinator's next message to the user recommends one of three, with the
+reason: a full retro (your retro command, if you have one, and the close-out questions on
+process), the close-out questions alone, or none for now. It recommends a full retro when
+checks failed repeatedly, the scope changed, or the lane waited or reran a lot. The same
+message says whether the session can be closed. At the end of a batch (every PR of the
+batch open, the lanes waiting on the maintainer's pass), only open lanes that had neither
+a retro nor the questions for this batch's work are offered a retro, and then the
+coordinator proposes its own, scoped since its last one. A retro is scoped since the
+lane's last one, and its answers on process go into the retrospective file. A slash
+command goes to a lane by itself, the bare command with a one-line scope, and the
+instructions follow as a second prompt: a long prompt that starts with a slash command can
+arrive as pasted text, and the invoked skill then refuses it. Once the plan's state rows
+match the code host, it proposes a `/clear` of itself.
 
 A lane session stays open while it has an open PR, a pending step in the "After a merge,
 do" table, or an embargoed branch. Once all its PRs are merged and nothing is pending
@@ -222,7 +232,7 @@ Lanes read the plan file; only the coordinator writes it.
 | Lane results file, in a local lanes folder of the repo the lane works in, kept out of git (never a temp scratchpad) | a line per item from when it starts (branch, worktree, head, body file), and the detail behind each report | the lane |
 | Pre-PR results file | each PR's pre-PR check result and the commit it ran on; mutant results as each runs | the lane, after each run |
 | Heavy-run lock | a script every heavy run goes through: race-detector runs, whole-package suites, long loops | each session, per run |
-| Retrospective file | process notes from lane close-outs, batch retros and reports; proposals waiting for the user | the coordinator |
+| Retrospective file | process notes from lane close-outs, retros and reports; proposals waiting for the user | the coordinator |
 | Outside-code container | the only place an outside contributor's code builds and runs: no network after dependencies, no host mounts, no credentials, queued on the same lock | whoever reviews the outside PR |
 
 The plan holds current state: the lanes table, the "After a merge, do" table and open
